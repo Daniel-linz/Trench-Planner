@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1e3a5f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.svg">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<title>Trench Planner</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;color:#222;background:#f8f9fa;-webkit-tap-highlight-color:transparent}
+.app{max-width:1200px;margin:0 auto;padding:8px}
+h1{font-size:16px;font-weight:700;color:#1e3a5f;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+h1 svg{width:22px;height:22px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.card{background:#fff;border-radius:10px;padding:12px;flex:1;min-width:220px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h3{font-size:12px;font-weight:700;margin-bottom:8px;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+.row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.row label{font-size:12px;min-width:46px;color:#64748b}
+.row input{width:68px;padding:4px 6px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;background:#fff;color:#222}
+.row span{font-size:11px;color:#94a3b8}
+.sec{margin-top:8px;border-top:1px solid #f1f5f9;padding-top:8px}
+.step-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.tag{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:11px}
+.tag input{width:42px;padding:1px 4px;border:1px solid #e2e8f0;border-radius:4px;font-size:11px;text-align:center}
+.tag .xb{cursor:pointer;color:#ef4444;font-weight:bold;margin-left:2px}
+.depth-grid{border-collapse:collapse;font-size:11px;margin-top:6px;width:100%}
+.depth-grid th,.depth-grid td{border:1px solid #e2e8f0;padding:4px 6px;text-align:center}
+.depth-grid th{background:#f8fafc;font-weight:600;font-size:10px;color:#64748b}
+.depth-grid td input{width:50px;padding:2px 4px;border:1px solid #e2e8f0;border-radius:4px;font-size:12px;text-align:center}
+.btn{padding:3px 10px;font-size:11px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#fff;color:#222;font-weight:500}
+.btn:hover{background:#f8fafc}
+.btn-p{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn-p:hover{background:#1d4ed8}
+.btn-d{color:#ef4444;border-color:#ef4444}
+.btn-d:hover{background:#fef2f2}
+.views{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.vpanel{flex:1;min-width:300px}
+.vpanel h3{font-size:12px;font-weight:700;margin-bottom:4px;color:#64748b}
+.cwrap{position:relative;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+canvas{display:block;width:100%}
+.equip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:2px dashed #cbd5e1;border-radius:8px;cursor:grab;font-size:12px;user-select:none;margin-top:4px;margin-right:6px}
+.equip:active{cursor:grabbing;opacity:.7}
+.dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+.pitem{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;margin-bottom:4px;background:#fff;border:1px solid #f1f5f9}
+.pitem .info{flex:1;font-size:12px}
+.rbtn{padding:3px 10px;font-size:11px;border:1px solid #ef4444;color:#ef4444;border-radius:6px;cursor:pointer;background:transparent;font-weight:600}
+.rbtn:hover{background:#ef4444;color:#fff}
+.tbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ubtn{padding:4px 12px;font-size:11px;border:1px solid #6366f1;color:#6366f1;border-radius:6px;cursor:pointer;background:transparent}
+.ubtn:hover{background:#6366f1;color:#fff}
+.ubtn:disabled{opacity:.3;cursor:default;background:transparent;color:#6366f1}
+.clbtn{padding:4px 12px;font-size:11px;border:1px solid #ef4444;color:#ef4444;border-radius:6px;cursor:pointer;background:transparent}
+.clbtn:hover{background:#ef4444;color:#fff}
+.hint{font-size:10px;color:#94a3b8;margin-top:4px;font-style:italic}
+.trash{position:absolute;bottom:0;left:0;right:0;height:0;background:rgba(239,68,68,.06);border-top:2px dashed #ef4444;display:flex;align-items:center;justify-content:center;font-size:12px;color:#ef4444;font-weight:600;transition:height .15s;pointer-events:none;overflow:hidden;border-radius:0 0 10px 10px}
+.trash.on{height:38px}
+.stoggle{display:flex;gap:4px;margin-bottom:6px}
+.stoggle button{padding:4px 12px;font-size:11px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#fff;color:#222}
+.stoggle button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.sslider{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.sslider input[type=range]{flex:1;height:4px;accent-color:#2563eb}
+.sslider span{font-size:11px;min-width:55px;color:#64748b}
+.savebar{background:#fff;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.savebar input[type=text]{flex:1;min-width:120px;padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px}
+.sbtn{padding:6px 14px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;font-weight:600;background:#fff;color:#222}
+.sbtn:hover{background:#f8fafc}
+.sbtn-g{background:#16a34a;color:#fff;border-color:#16a34a}.sbtn-g:hover{background:#15803d}
+.sbtn-v{background:#7c3aed;color:#fff;border-color:#7c3aed}.sbtn-v:hover{background:#6d28d9}
+.sitem{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#f8fafc;border:1px solid #f1f5f9;cursor:pointer;transition:background .1s}
+.sitem:hover{background:#eff6ff}
+.sitem .sn{flex:1;font-size:12px;font-weight:600}
+.sitem .sm{font-size:10px;color:#94a3b8;white-space:nowrap}
+.sitem .sd{padding:2px 8px;font-size:10px;border:1px solid #ef4444;color:#ef4444;border-radius:4px;cursor:pointer;background:transparent}
+.sitem .sd:hover{background:#ef4444;color:#fff}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.empty{font-size:12px;color:#94a3b8}
+@media(max-width:640px){
+  .controls{flex-direction:column}
+  .views{flex-direction:column}
+  .vpanel{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1e3a5f" stroke-width="2"><path d="M3 10h18v8H3z"/><path d="M7 10V6h10v4"/></svg>
+    Trench Planner
+  </h1>
+
+  <div class="savebar">
+    <input type="text" id="trenchName" placeholder="Trench name..." value="Trench-1">
+    <button class="sbtn sbtn-g" onclick="saveCurrent()">Save</button>
+    <button class="sbtn" onclick="saveAsNew()">Save As</button>
+    <button class="sbtn sbtn-v" onclick="exportJSON()">Export</button>
+    <button class="sbtn" onclick="document.getElementById('importFile').click()">Import</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    <button class="btn" id="savedToggleBtn" onclick="toggleSaved()" style="display:none">Saved (<span id="savedCount">0</span>)</button>
+  </div>
+  <div id="savedWrap" style="display:none"><div class="card" style="padding:8px 12px;margin-bottom:12px"><div id="savedList"></div></div></div>
+
+  <div class="controls">
+    <div class="card" style="min-width:320px;flex:2">
+      <h3>Trench Dimensions & Depth</h3>
+      <div style="display:flex;gap:12px;margin-bottom:4px">
+        <div class="row"><label>Length L</label><input id="trenchL" type="number" value="10" min="1" step="0.5"><span>m</span></div>
+        <div class="row"><label>Width W</label><input id="trenchW" type="number" value="3" min="0.5" step="0.5"><span>m</span></div>
+      </div>
+      <div class="sec">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;font-weight:600">Length Steps (from left)</span>
+          <button class="btn btn-p" onclick="addLStep()">+ Add</button>
+        </div>
+        <div class="step-tags" id="lSteps"></div>
+      </div>
+      <div class="sec">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;font-weight:600">Width Steps (from bottom)</span>
+          <button class="btn btn-p" onclick="addWStep()">+ Add</button>
+        </div>
+        <div class="step-tags" id="wSteps"></div>
+      </div>
+      <div class="sec">
+        <span style="font-size:12px;font-weight:600">Zone Depths</span>
+        <div id="depthGridWrap" style="overflow-x:auto;margin-top:4px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Cage</h3>
+      <div class="row"><label>Length</label><input id="cageL" type="number" value="3" min="0.5" step="0.5"><span>m</span></div>
+      <div class="row"><label>Width</label><input id="cageW" type="number" value="2.4" min="0.5" step="0.5"><span>m</span></div>
+      <div class="row"><label>Height</label><input id="cageH" type="number" value="2.4" min="0.5" step="0.5"><span>m</span></div>
+      <div><div class="equip" draggable="true" data-type="cage"><div class="dot" style="background:#3b82f6"></div>Drag into Trench</div></div>
+    </div>
+    <div class="card">
+      <h3>Air Shore</h3>
+      <div class="row"><label>Length</label><input id="shoreL" type="number" value="2.4" min="0.5" step="0.5"><span>m</span></div>
+      <div class="row"><label>Width</label><input id="shoreW" type="number" value="0.3" min="0.1" step="0.1"><span>m</span></div>
+      <div class="row"><label>Height</label><input id="shoreH" type="number" value="2" min="0.5" step="0.5"><span>m</span></div>
+      <div><div class="equip" draggable="true" data-type="shore"><div class="dot" style="background:#f59e0b"></div>Drag into Trench</div></div>
+    </div>
+  </div>
+
+  <div class="views">
+    <div class="vpanel">
+      <h3>Top View</h3>
+      <div class="cwrap" id="topWrap"><canvas id="topCanvas" height="350"></canvas><div class="trash" id="trashZone">Drop here to remove</div></div>
+      <p class="hint">Drag equipment in &middot; Drag to bottom to remove &middot; Double-click to remove</p>
+    </div>
+    <div class="vpanel">
+      <h3>Side View</h3>
+      <div class="stoggle">
+        <button id="btnL" class="on" onclick="setSide('L')">Along Length</button>
+        <button id="btnW" onclick="setSide('W')">Along Width</button>
+      </div>
+      <div class="sslider"><span id="sliceLabel">W pos: 1.5m</span><input type="range" id="slicePos" min="0" max="100" value="50"></div>
+      <div class="cwrap" id="sideWrap"><canvas id="sideCanvas" height="400"></canvas><div class="trash" id="trashZoneSide">Drop here to remove</div></div>
+      <p class="hint">Drag up/down to adjust height (above ground OK) &middot; Double-click to remove</p>
+    </div>
+  </div>
+
+  <div class="card" style="max-width:700px;margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0">Placed Equipment</h3>
+      <div class="tbar">
+        <button class="ubtn" id="undoBtn" disabled onclick="undoLast()">&#8617; Undo</button>
+        <button class="clbtn" id="clearBtn" onclick="clearAll()">Clear All</button>
+      </div>
+    </div>
+    <div id="placedList"><span class="empty">No equipment placed</span></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const SK='trench_saves_v4';
+  let curSaveId=null;
+  let lSteps=[5],wSteps=[];
+  let depthGrid=[[3,2]];
+  let placed=[],hist=[],nextId=1;
+  const MH=30;
+  let sideDir='L',slicePos=50;
+  let topDrag={a:false,i:-1,ox:0,oy:0,s:false};
+  let sideDrag={a:false,i:-1,ox:0,oy:0,s:false};
+
+  const TC=document.getElementById('topCanvas'),SC=document.getElementById('sideCanvas');
+  const tx=TC.getContext('2d'),sx=SC.getContext('2d');
+  const TZ=document.getElementById('trashZone'),TSZ=document.getElementById('trashZoneSide');
+
+  const v=id=>parseFloat(document.getElementById(id).value)||0;
+  const sv=(id,val)=>document.getElementById(id).value=val;
+
+  function toast(m,c){const t=document.getElementById('toast');t.textContent=m;t.style.background=c||'#16a34a';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+
+  function getLCols(){const L=v('trenchL'),cuts=[0,...lSteps.filter(x=>x>0&&x<L).sort((a,b)=>a-b),L];const r=[];for(let i=0;i<cuts.length-1;i++)r.push({from:cuts[i],to:cuts[i+1]});return r}
+  function getWRows(){const W=v('trenchW'),cuts=[0,...wSteps.filter(x=>x>0&&x<W).sort((a,b)=>a-b),W];const r=[];for(let i=0;i<cuts.length-1;i++)r.push({from:cuts[i],to:cuts[i+1]});return r}
+  function ensureGrid(){
+    const cols=getLCols().length,rows=getWRows().length;
+    if(!depthGrid)depthGrid=[];
+    while(depthGrid.length<rows)depthGrid.push([]);
+    depthGrid.length=rows;
+    for(let r=0;r<rows;r++){if(!depthGrid[r])depthGrid[r]=[];while(depthGrid[r].length<cols)depthGrid[r].push(2);depthGrid[r].length=cols}
+  }
+  function depthAtM(xm,ym){
+    const cols=getLCols(),rows=getWRows();
+    let ci=0,ri=0;
+    for(let i=0;i<cols.length;i++){if(xm>=cols[i].from&&xm<=cols[i].to){ci=i;break}}
+    for(let i=0;i<rows.length;i++){if(ym>=rows[i].from&&ym<=rows[i].to){ri=i;break}}
+    ensureGrid();return depthGrid[ri]&&depthGrid[ri][ci]||0;
+  }
+  function maxDepth(){ensureGrid();let m=1;depthGrid.forEach(r=>r.forEach(d=>{if(d>m)m=d}));return m}
+
+  function renderLSteps(){
+    const el=document.getElementById('lSteps');
+    if(!lSteps.length){el.innerHTML='<span class="empty">None (uniform depth)</span>';return}
+    el.innerHTML=lSteps.map((s,i)=>`<span class="tag"><input type="number" value="${s}" step="0.5" min="0.5" data-i="${i}">m <span class="xb" onclick="rmLStep(${i})">&times;</span></span>`).join('');
+    el.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{lSteps[parseInt(e.target.dataset.i)]=parseFloat(e.target.value)||1;rebuildGrid()}));
+  }
+  function renderWSteps(){
+    const el=document.getElementById('wSteps');
+    if(!wSteps.length){el.innerHTML='<span class="empty">None (uniform depth)</span>';return}
+    el.innerHTML=wSteps.map((s,i)=>`<span class="tag"><input type="number" value="${s}" step="0.5" min="0.5" data-i="${i}">m <span class="xb" onclick="rmWStep(${i})">&times;</span></span>`).join('');
+    el.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{wSteps[parseInt(e.target.dataset.i)]=parseFloat(e.target.value)||1;rebuildGrid()}));
+  }
+  window.addLStep=()=>{lSteps.push(Math.round(v('trenchL')/2*10)/10);rebuildGrid()};
+  window.addWStep=()=>{wSteps.push(Math.round(v('trenchW')/2*10)/10);rebuildGrid()};
+  window.rmLStep=i=>{lSteps.splice(i,1);rebuildGrid()};
+  window.rmWStep=i=>{wSteps.splice(i,1);rebuildGrid()};
+
+  function renderDepthGrid(){
+    const cols=getLCols(),rows=getWRows();ensureGrid();
+    const wrap=document.getElementById('depthGridWrap');
+    if(cols.length===1&&rows.length===1){
+      wrap.innerHTML=`<div class="row" style="margin-top:4px"><label>Depth</label><input type="number" value="${depthGrid[0][0]}" min="0.5" step="0.5" style="width:60px" id="singleD"><span>m</span></div>`;
+      document.getElementById('singleD').addEventListener('change',e=>{depthGrid[0][0]=parseFloat(e.target.value)||2;draw()});return;
+    }
+    let h='<table class="depth-grid"><thead><tr><th>W \\ L</th>';
+    cols.forEach(c=>h+=`<th>${c.from}-${c.to}m</th>`);h+='</tr></thead><tbody>';
+    for(let ri=rows.length-1;ri>=0;ri--){h+=`<tr><th>${rows[ri].from}-${rows[ri].to}m</th>`;for(let ci=0;ci<cols.length;ci++)h+=`<td><input type="number" value="${depthGrid[ri][ci]}" min="0.5" step="0.5" data-r="${ri}" data-c="${ci}">m</td>`;h+='</tr>'}
+    h+='</tbody></table>';wrap.innerHTML=h;
+    wrap.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{depthGrid[parseInt(e.target.dataset.r)][parseInt(e.target.dataset.c)]=parseFloat(e.target.value)||2;draw()}));
+  }
+  function rebuildGrid(){ensureGrid();renderLSteps();renderWSteps();renderDepthGrid();draw()}
+
+  function getTrench(){return{L:v('trenchL'),W:v('trenchW')}}
+  function topTx(){const t=getTrench(),p=50,w=TC.width/(devicePixelRatio||1),aW=w-p*2,aH=350-p*2,s=Math.min(aW/t.L,aH/t.W);return{s,ox:p+(aW-t.L*s)/2,oy:p+(aH-t.W*s)/2}}
+  function sideRange(){let ma=1.5;placed.forEach(p=>{const eH=p.type==='cage'?v('cageH'):v('shoreH'),top=(p.elevation||0)+eH;if(top>ma)ma=top+.5});return{a:ma,b:maxDepth()}}
+  function sideTx(){const t=getTrench(),p=50,w=SC.width/(devicePixelRatio||1),h=400,r=sideRange(),tot=r.a+r.b,al=sideDir==='L'?t.L:t.W,aW=w-p*2,aH=h-p*2,s=Math.min(aW/al,aH/tot);return{s,ox:p+(aW-al*s)/2,gy:p+(aH-tot*s)/2+r.a*s,al}}
+  function setupC(c,ctx,ht){const d=devicePixelRatio||1,r=c.parentElement.getBoundingClientRect();c.width=r.width*d;c.height=ht*d;c.style.height=ht+'px';ctx.setTransform(d,0,0,d,0,0);return{w:r.width,h:ht}}
+
+  function drawTop(){
+    const{w,h}=setupC(TC,tx,350),t=getTrench(),{s,ox,oy}=topTx(),md=maxDepth();
+    tx.clearRect(0,0,w,h);
+    const name=document.getElementById('trenchName').value.trim();
+    if(name){tx.fillStyle='#1e3a5f';tx.font='bold 13px system-ui';tx.textAlign='center';tx.fillText(name,w/2,16)}
+    const cols=getLCols(),rows=getWRows();ensureGrid();
+    for(let ri=0;ri<rows.length;ri++){for(let ci=0;ci<cols.length;ci++){
+      const c=cols[ci],r=rows[ri],d=depthGrid[ri][ci],ratio=d/md;
+      tx.fillStyle=`rgb(${Math.round(139+(1-ratio)*80)},${Math.round(90+(1-ratio)*120)},${Math.round(43+(1-ratio)*60)})`;
+      tx.fillRect(ox+c.from/t.L*t.L*s,oy+r.from/t.W*t.W*s,(c.to-c.from)/t.L*t.L*s,(r.to-r.from)/t.W*t.W*s);
+      tx.fillStyle='#fff';tx.font='11px system-ui';tx.textAlign='center';
+      const cx=ox+(c.from+c.to)/2/t.L*t.L*s,cy=oy+(r.from+r.to)/2/t.W*t.W*s;
+      const cw=(c.to-c.from)/t.L*t.L*s,ch=(r.to-r.from)/t.W*t.W*s;
+      if(cw>35&&ch>14)tx.fillText(d+'m',cx,cy+4);
+    }}
+    tx.setLineDash([5,3]);tx.lineWidth=1;tx.strokeStyle='#a16207';
+    lSteps.forEach(ls=>{if(ls>0&&ls<t.L){const x=ox+ls/t.L*t.L*s;tx.beginPath();tx.moveTo(x,oy);tx.lineTo(x,oy+t.W*s);tx.stroke()}});
+    wSteps.forEach(ws=>{if(ws>0&&ws<t.W){const y=oy+ws/t.W*t.W*s;tx.beginPath();tx.moveTo(ox,y);tx.lineTo(ox+t.L*s,y);tx.stroke()}});
+    tx.setLineDash([]);
+    tx.strokeStyle='#78350f';tx.lineWidth=2;tx.strokeRect(ox,oy,t.L*s,t.W*s);
+    // Slice
+    tx.setLineDash([6,3]);tx.strokeStyle='#ef4444';tx.lineWidth=1.5;
+    if(sideDir==='L'){const sy=oy+(slicePos/100)*t.W*s;tx.beginPath();tx.moveTo(ox-10,sy);tx.lineTo(ox+t.L*s+10,sy);tx.stroke();tx.fillStyle='#ef4444';tx.font='bold 10px system-ui';tx.textAlign='left';tx.fillText('Section',ox+t.L*s+12,sy+4)}
+    else{const sx2=ox+(slicePos/100)*t.L*s;tx.beginPath();tx.moveTo(sx2,oy-10);tx.lineTo(sx2,oy+t.W*s+10);tx.stroke();tx.fillStyle='#ef4444';tx.font='bold 10px system-ui';tx.textAlign='center';tx.fillText('Section',sx2,oy-14)}
+    tx.setLineDash([]);
+    tx.fillStyle='#334155';tx.font='12px system-ui';tx.textAlign='center';
+    tx.fillText(t.L+'m (L)',ox+t.L*s/2,oy-12);
+    tx.save();tx.translate(ox-14,oy+t.W*s/2);tx.rotate(-Math.PI/2);tx.fillText(t.W+'m (W)',0,0);tx.restore();
+    // Equipment
+    placed.forEach((p,i)=>{const eL=p.type==='cage'?v('cageL'):v('shoreL'),eW=p.type==='cage'?v('cageW'):v('shoreW'),px=ox+p.x*s,py=oy+p.y*s,pw=eL*s,ph=eW*s,ia=topDrag.a&&topDrag.i===i;tx.save();if(ia){tx.shadowColor='rgba(0,0,0,.2)';tx.shadowBlur=10;tx.shadowOffsetY=3}tx.globalAlpha=ia?.85:.7;tx.fillStyle=p.type==='cage'?'#3b82f6':'#f59e0b';tx.fillRect(px,py,pw,ph);tx.globalAlpha=1;tx.shadowBlur=0;tx.strokeStyle=p.type==='cage'?'#1d4ed8':'#d97706';tx.lineWidth=ia?3:2;tx.strokeRect(px,py,pw,ph);tx.fillStyle='#fff';tx.font='bold 11px system-ui';tx.textAlign='center';tx.fillText(p.type==='cage'?'Cage':'Shore',px+pw/2,py+ph/2+4);tx.restore()});
+  }
+
+  function drawSide(){
+    const sH=400,{w,h}=setupC(SC,sx,sH),t=getTrench(),md=maxDepth(),{s,ox,gy,al}=sideTx();
+    sx.clearRect(0,0,w,h);
+    sx.fillStyle='#f0fdf4';sx.fillRect(ox-30,gy-18,al*s+60,18);
+    sx.strokeStyle='#65a30d';sx.lineWidth=2;sx.beginPath();sx.moveTo(ox-30,gy);sx.lineTo(ox+al*s+30,gy);sx.stroke();
+    sx.fillStyle='#65a30d';sx.font='11px system-ui';sx.textAlign='left';sx.fillText('Ground (0m)',ox-28,gy-5);
+    sx.setLineDash([6,4]);sx.strokeStyle='rgba(101,163,13,.3)';sx.lineWidth=1;sx.beginPath();sx.moveTo(0,gy);sx.lineTo(w,gy);sx.stroke();sx.setLineDash([]);
+    const sliceM=sideDir==='L'?slicePos/100*t.W:slicePos/100*t.L;
+    const n=200,pts=[];
+    for(let i=0;i<=n;i++){const pos=i/n*al;pts.push({pos,d:sideDir==='L'?depthAtM(pos,sliceM):depthAtM(sliceM,pos)})}
+    const segs=[];let cur=null;
+    for(const p of pts){if(!cur||Math.abs(cur.d-p.d)>0.01){if(cur)cur.to=p.pos;cur={from:p.pos,to:p.pos,d:p.d};segs.push(cur)}else cur.to=p.pos}
+    sx.beginPath();sx.moveTo(ox,gy);
+    segs.forEach((seg,i)=>{const x1=ox+seg.from/al*al*s,x2=ox+seg.to/al*al*s,y=gy+seg.d*s;if(i===0)sx.lineTo(x1,y);else{sx.lineTo(x1,gy+segs[i-1].d*s);sx.lineTo(x1,y)}sx.lineTo(x2,y)});
+    sx.lineTo(ox+al*s,gy);sx.closePath();
+    const gr=sx.createLinearGradient(0,gy,0,gy+md*s);gr.addColorStop(0,'rgba(139,90,43,.3)');gr.addColorStop(1,'rgba(139,90,43,.6)');sx.fillStyle=gr;sx.fill();sx.strokeStyle='#78350f';sx.lineWidth=2;sx.stroke();
+    const ds=new Set();depthGrid.forEach(r=>r.forEach(d=>ds.add(d)));
+    sx.font='11px system-ui';sx.textAlign='right';
+    ds.forEach(d=>{const y=gy+d*s;sx.setLineDash([3,3]);sx.strokeStyle='#a16207';sx.lineWidth=.5;sx.beginPath();sx.moveTo(ox-5,y);sx.lineTo(ox+al*s+5,y);sx.stroke();sx.setLineDash([]);sx.fillStyle='#334155';sx.fillText('-'+d+'m',ox-8,y+4)});
+    const rng=sideRange();for(let m=1;m<=Math.ceil(rng.a);m++){const y=gy-m*s;if(y<10)continue;sx.setLineDash([3,3]);sx.strokeStyle='rgba(100,100,100,.2)';sx.lineWidth=.5;sx.beginPath();sx.moveTo(ox-5,y);sx.lineTo(ox+al*s+5,y);sx.stroke();sx.setLineDash([]);sx.fillStyle='#94a3b8';sx.textAlign='right';sx.fillText('+'+m+'m',ox-8,y+4)}
+    sx.fillStyle='#334155';sx.textAlign='center';sx.font='12px system-ui';sx.fillText((sideDir==='L'?t.L+'m (L)':t.W+'m (W)'),ox+al*s/2,gy+md*s+25);
+    placed.forEach((p,idx)=>{
+      const eL=p.type==='cage'?v('cageL'):v('shoreL'),eW=p.type==='cage'?v('cageW'):v('shoreW'),eH=p.type==='cage'?v('cageH'):v('shoreH'),elev=p.elevation||0;
+      let posA,lenA;
+      if(sideDir==='L'){const sm=slicePos/100*t.W;if(sm<p.y||sm>p.y+eW)return;posA=p.x;lenA=eL}else{const sm=slicePos/100*t.L;if(sm<p.x||sm>p.x+eL)return;posA=p.y;lenA=eW}
+      const px=ox+posA*s,pw=lenA*s,ph=eH*s,bY=gy-elev*s,py=bY-ph,ia=sideDrag.a&&sideDrag.i===idx;
+      sx.save();if(ia){sx.shadowColor='rgba(0,0,0,.2)';sx.shadowBlur=10}sx.globalAlpha=ia?.85:.7;sx.fillStyle=p.type==='cage'?'#3b82f6':'#f59e0b';sx.fillRect(px,py,pw,ph);sx.globalAlpha=1;sx.shadowBlur=0;sx.strokeStyle=p.type==='cage'?'#1d4ed8':'#d97706';sx.lineWidth=ia?3:2;sx.strokeRect(px,py,pw,ph);sx.fillStyle='#fff';sx.font='bold 10px system-ui';sx.textAlign='center';sx.fillText(p.type==='cage'?'Cage':'Shore',px+pw/2,py+ph/2+4);sx.restore();
+      sx.fillStyle=p.type==='cage'?'#1d4ed8':'#d97706';sx.font='10px system-ui';sx.textAlign='center';sx.fillText('Btm:'+(elev>=0?'+':'')+elev.toFixed(1)+'m',px+pw/2,bY+13);
+    });
+  }
+
+  function renderPlaced(){
+    const el=document.getElementById('placedList');
+    if(!placed.length){el.innerHTML='<span class="empty">No equipment placed</span>';updBtns();return}
+    el.innerHTML=placed.map((p,i)=>{const n=p.type==='cage'?'Cage':'Air Shore',c=p.type==='cage'?'#3b82f6':'#f59e0b',e=p.elevation||0;return`<div class="pitem"><div class="dot" style="background:${c}"></div><span class="info">${n} #${p.id} &mdash; Pos:(${p.x.toFixed(1)},${p.y.toFixed(1)})m Elev:${(e>=0?'+':'')+e.toFixed(1)}m</span><button class="rbtn" onclick="rmP(${i})">Remove</button></div>`}).join('');updBtns();
+  }
+  window.rmP=i=>{saveH();placed.splice(i,1);draw()};
+  function draw(){drawTop();drawSide();renderPlaced()}
+
+  function saveH(){hist.push(JSON.parse(JSON.stringify(placed)));if(hist.length>MH)hist.shift();updBtns()}
+  function updBtns(){document.getElementById('undoBtn').disabled=hist.length===0;document.getElementById('clearBtn').style.display=placed.length?'':'none'}
+  window.undoLast=()=>{if(!hist.length)return;placed=hist.pop();nextId=placed.length?Math.max(...placed.map(p=>p.id))+1:1;draw()};
+  window.clearAll=()=>{if(!placed.length)return;saveH();placed=[];draw()};
+  window.setSide=d=>{sideDir=d;document.getElementById('btnL').classList.toggle('on',d==='L');document.getElementById('btnW').classList.toggle('on',d==='W');updSlice();draw()};
+  document.getElementById('slicePos').addEventListener('input',e=>{slicePos=parseInt(e.target.value);updSlice();draw()});
+  function updSlice(){const el=document.getElementById('sliceLabel');if(sideDir==='L')el.textContent='W pos: '+(slicePos/100*v('trenchW')).toFixed(1)+'m';else el.textContent='L pos: '+(slicePos/100*v('trenchL')).toFixed(1)+'m'}
+
+  // Palette drag
+  document.querySelectorAll('.equip').forEach(el=>{el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',e.target.dataset.type||e.target.closest('.equip').dataset.type)})});
+  TC.addEventListener('dragover',e=>e.preventDefault());
+  TC.addEventListener('drop',e=>{e.preventDefault();const type=e.dataTransfer.getData('text/plain');if(!type)return;const t=getTrench(),{s:sc,ox,oy}=topTx(),rect=TC.getBoundingClientRect(),eL=type==='cage'?v('cageL'):v('shoreL'),eW=type==='cage'?v('cageW'):v('shoreW');let x=Math.max(0,Math.min(t.L-eL,((e.clientX-rect.left)-ox)/sc-eL/2)),y=Math.max(0,Math.min(t.W-eW,((e.clientY-rect.top)-oy)/sc-eW/2));saveH();placed.push({type,x,y,elevation:-depthAtM(x+eL/2,y+eW/2),id:nextId++});draw()});
+
+  // Touch support for dragging from palette
+  document.querySelectorAll('.equip').forEach(el=>{
+    let touchType=null;
+    el.addEventListener('touchstart',e=>{touchType=el.dataset.type;e.preventDefault()},{passive:false});
+    el.addEventListener('touchend',e=>{
+      if(!touchType)return;
+      const touch=e.changedTouches[0];
+      const rect=TC.getBoundingClientRect();
+      if(touch.clientX>=rect.left&&touch.clientX<=rect.right&&touch.clientY>=rect.top&&touch.clientY<=rect.bottom){
+        const t=getTrench(),{s:sc,ox,oy}=topTx();
+        const eL=touchType==='cage'?v('cageL'):v('shoreL'),eW=touchType==='cage'?v('cageW'):v('shoreW');
+        let x=Math.max(0,Math.min(t.L-eL,((touch.clientX-rect.left)-ox)/sc-eL/2));
+        let y=Math.max(0,Math.min(t.W-eW,((touch.clientY-rect.top)-oy)/sc-eW/2));
+        saveH();placed.push({type:touchType,x,y,elevation:-depthAtM(x+eL/2,y+eW/2),id:nextId++});draw();
+      }
+      touchType=null;
+    });
+  });
+
+  // Top view drag
+  function hitT(mx,my){const{s:sc,ox,oy}=topTx();for(let i=placed.length-1;i>=0;i--){const p=placed[i],eL=p.type==='cage'?v('cageL'):v('shoreL'),eW=p.type==='cage'?v('cageW'):v('shoreW'),px=ox+p.x*sc,py=oy+p.y*sc;if(mx>=px&&mx<=px+eL*sc&&my>=py&&my<=py+eW*sc)return i}return-1}
+  function topDown(cx,cy){const{s:sc,ox,oy}=topTx();const i=hitT(cx,cy);if(i>=0){const p=placed[i];topDrag={a:true,i,ox:cx-(ox+p.x*sc),oy:cy-(oy+p.y*sc),s:false};TC.style.cursor='grabbing'}}
+  function topMove(cx,cy){if(!topDrag.a)return;if(!topDrag.s){saveH();topDrag.s=true}const t=getTrench(),{s:sc,ox,oy}=topTx(),p=placed[topDrag.i],eL=p.type==='cage'?v('cageL'):v('shoreL'),eW=p.type==='cage'?v('cageW'):v('shoreW');p.x=Math.max(0,Math.min(t.L-eL,(cx-topDrag.ox-ox)/sc));p.y=Math.max(0,Math.min(t.W-eW,(cy-topDrag.oy-oy)/sc));TZ.classList.toggle('on',cy>350-50);draw()}
+  function topUp(cy){if(!topDrag.a)return;if(cy>350-50&&topDrag.s)placed.splice(topDrag.i,1);topDrag={a:false,i:-1,ox:0,oy:0,s:false};TC.style.cursor='default';TZ.classList.remove('on');draw()}
+
+  TC.addEventListener('mousedown',e=>{const r=TC.getBoundingClientRect();topDown(e.clientX-r.left,e.clientY-r.top)});
+  TC.addEventListener('mousemove',e=>{const r=TC.getBoundingClientRect();topMove(e.clientX-r.left,e.clientY-r.top)});
+  TC.addEventListener('dblclick',e=>{const r=TC.getBoundingClientRect(),i=hitT(e.clientX-r.left,e.clientY-r.top);if(i>=0){saveH();placed.splice(i,1);draw()}});
+  TC.addEventListener('touchstart',e=>{const t=e.touches[0],r=TC.getBoundingClientRect();topDown(t.clientX-r.left,t.clientY-r.top);if(topDrag.a)e.preventDefault()},{passive:false});
+  TC.addEventListener('touchmove',e=>{const t=e.touches[0],r=TC.getBoundingClientRect();topMove(t.clientX-r.left,t.clientY-r.top);if(topDrag.a)e.preventDefault()},{passive:false});
+  TC.addEventListener('touchend',e=>{const t=e.changedTouches[0],r=TC.getBoundingClientRect();topUp(t.clientY-r.top)});
+
+  // Side view drag
+  function hitS(mx,my){const t=getTrench(),{s:sc,ox,gy}=sideTx();for(let i=placed.length-1;i>=0;i--){const p=placed[i],eL=p.type==='cage'?v('cageL'):v('shoreL'),eW=p.type==='cage'?v('cageW'):v('shoreW'),eH=p.type==='cage'?v('cageH'):v('shoreH'),el=p.elevation||0;let posA,lenA;if(sideDir==='L'){const sm=slicePos/100*t.W;if(sm<p.y||sm>p.y+eW)continue;posA=p.x;lenA=eL}else{const sm=slicePos/100*t.L;if(sm<p.x||sm>p.x+eL)continue;posA=p.y;lenA=eW}const px=ox+posA*sc,pw=lenA*sc,ph=eH*sc,bY=gy-el*sc,py=bY-ph;if(mx>=px&&mx<=px+pw&&my>=py&&my<=py+ph)return i}return-1}
+  function sideDown(cx,cy){const i=hitS(cx,cy);if(i>=0){const t=getTrench(),{s:sc,ox,gy}=sideTx(),p=placed[i],el=p.elevation||0;let posA;if(sideDir==='L')posA=p.x;else posA=p.y;sideDrag={a:true,i,ox:cx-(ox+posA*sc),oy:cy-(gy-el*sc),s:false};SC.style.cursor='grabbing'}}
+  function sideMove(cx,cy){if(!sideDrag.a)return;if(!sideDrag.s){saveH();sideDrag.s=true}const t=getTrench(),{s:sc,ox,gy}=sideTx(),p=placed[sideDrag.i];if(sideDir==='L'){const eL=p.type==='cage'?v('cageL'):v('shoreL');p.x=Math.max(0,Math.min(t.L-eL,(cx-sideDrag.ox-ox)/sc))}else{const eW=p.type==='cage'?v('cageW'):v('shoreW');p.y=Math.max(0,Math.min(t.W-eW,(cx-sideDrag.ox-ox)/sc))}p.elevation=(gy-(cy-sideDrag.oy))/sc;TSZ.classList.toggle('on',cy>400-50);draw()}
+  function sideUp(cy){if(!sideDrag.a)return;if(cy>400-50&&sideDrag.s)placed.splice(sideDrag.i,1);sideDrag={a:false,i:-1,ox:0,oy:0,s:false};SC.style.cursor='default';TSZ.classList.remove('on');draw()}
+
+  SC.addEventListener('mousedown',e=>{const r=SC.getBoundingClientRect();sideDown(e.clientX-r.left,e.clientY-r.top)});
+  SC.addEventListener('mousemove',e=>{const r=SC.getBoundingClientRect();sideMove(e.clientX-r.left,e.clientY-r.top)});
+  SC.addEventListener('dblclick',e=>{const r=SC.getBoundingClientRect(),i=hitS(e.clientX-r.left,e.clientY-r.top);if(i>=0){saveH();placed.splice(i,1);draw()}});
+  SC.addEventListener('touchstart',e=>{const t=e.touches[0],r=SC.getBoundingClientRect();sideDown(t.clientX-r.left,t.clientY-r.top);if(sideDrag.a)e.preventDefault()},{passive:false});
+  SC.addEventListener('touchmove',e=>{const t=e.touches[0],r=SC.getBoundingClientRect();sideMove(t.clientX-r.left,t.clientY-r.top);if(sideDrag.a)e.preventDefault()},{passive:false});
+  SC.addEventListener('touchend',e=>{const t=e.changedTouches[0],r=SC.getBoundingClientRect();sideUp(t.clientY-r.top)});
+
+  window.addEventListener('mouseup',e=>{
+    if(topDrag.a){const r=TC.getBoundingClientRect();topUp(e.clientY-r.top)}
+    if(sideDrag.a){const r=SC.getBoundingClientRect();sideUp(e.clientY-r.top)}
+  });
+
+  // Save/Load
+  function getSaves(){try{return JSON.parse(localStorage.getItem(SK))||[]}catch(e){return[]}}
+  function putSaves(s){localStorage.setItem(SK,JSON.stringify(s))}
+  function gatherState(){return{name:document.getElementById('trenchName').value.trim()||'Untitled',trenchL:v('trenchL'),trenchW:v('trenchW'),cageL:v('cageL'),cageW:v('cageW'),cageH:v('cageH'),shoreL:v('shoreL'),shoreW:v('shoreW'),shoreH:v('shoreH'),lSteps:[...lSteps],wSteps:[...wSteps],depthGrid:JSON.parse(JSON.stringify(depthGrid)),placed:JSON.parse(JSON.stringify(placed)),nextId,sideDir,slicePos}}
+  function applyState(st){
+    document.getElementById('trenchName').value=st.name||'';
+    sv('trenchL',st.trenchL);sv('trenchW',st.trenchW);sv('cageL',st.cageL);sv('cageW',st.cageW);sv('cageH',st.cageH);sv('shoreL',st.shoreL);sv('shoreW',st.shoreW);sv('shoreH',st.shoreH);
+    lSteps=st.lSteps||[];wSteps=st.wSteps||[];depthGrid=st.depthGrid||[[2]];
+    placed=st.placed||[];nextId=st.nextId||1;sideDir=st.sideDir||'L';slicePos=st.slicePos!=null?st.slicePos:50;
+    document.getElementById('slicePos').value=slicePos;
+    document.getElementById('btnL').classList.toggle('on',sideDir==='L');
+    document.getElementById('btnW').classList.toggle('on',sideDir==='W');
+    hist=[];renderLSteps();renderWSteps();ensureGrid();renderDepthGrid();updSlice();draw();
+  }
+  window.saveCurrent=()=>{const saves=getSaves(),st=gatherState(),now=new Date().toLocaleString();if(curSaveId){const idx=saves.findIndex(s=>s.id===curSaveId);if(idx>=0){saves[idx]={...saves[idx],...st,updatedAt:now};putSaves(saves);renderSaved();toast('Saved: '+st.name);return}}const id='t_'+Date.now();saves.unshift({id,...st,createdAt:now,updatedAt:now});curSaveId=id;putSaves(saves);renderSaved();toast('Saved: '+st.name)};
+  window.saveAsNew=()=>{const saves=getSaves(),st=gatherState(),now=new Date().toLocaleString();st.name+=' (copy)';document.getElementById('trenchName').value=st.name;const id='t_'+Date.now();saves.unshift({id,...st,createdAt:now,updatedAt:now});curSaveId=id;putSaves(saves);renderSaved();toast('Saved as: '+st.name)};
+  window.loadSave=id=>{const s=getSaves().find(x=>x.id===id);if(!s)return;curSaveId=id;applyState(s);toast('Loaded: '+s.name,'#2563eb')};
+  window.deleteSave=(id,e)=>{e.stopPropagation();let saves=getSaves();saves=saves.filter(s=>s.id!==id);putSaves(saves);if(curSaveId===id)curSaveId=null;renderSaved();toast('Deleted','#ef4444')};
+  window.exportJSON=()=>{const st=gatherState(),blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(st.name||'trench')+'.json';a.click();URL.revokeObjectURL(a.href);toast('Exported','#7c3aed')};
+  window.importJSON=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const s=JSON.parse(ev.target.result);applyState(s);curSaveId=null;toast('Imported: '+s.name,'#2563eb')}catch(err){toast('Import failed','#ef4444')}};r.readAsText(f);e.target.value=''};
+  let savedVis=false;
+  window.toggleSaved=()=>{savedVis=!savedVis;document.getElementById('savedWrap').style.display=savedVis?'block':'none'};
+  function renderSaved(){
+    const saves=getSaves(),btn=document.getElementById('savedToggleBtn');
+    document.getElementById('savedCount').textContent=saves.length;
+    btn.style.display=saves.length?'':'none';
+    const el=document.getElementById('savedList');
+    if(!saves.length){el.innerHTML='';savedVis=false;document.getElementById('savedWrap').style.display='none';return}
+    el.innerHTML=saves.map(s=>{const act=s.id===curSaveId?'border-left:3px solid #2563eb;':'';return`<div class="sitem" style="${act}" onclick="loadSave('${s.id}')"><span class="sn">${s.name}</span><span class="sm">${s.trenchL}&times;${s.trenchW}m &middot; ${s.placed?s.placed.length:0} equip</span><button class="sd" onclick="deleteSave('${s.id}',event)">Delete</button></div>`}).join('');
+  }
+
+  document.querySelectorAll('#trenchL,#trenchW,#cageL,#cageW,#cageH,#shoreL,#shoreW,#shoreH').forEach(inp=>inp.addEventListener('input',()=>{ensureGrid();renderDepthGrid();draw()}));
+  document.getElementById('trenchName').addEventListener('input',()=>drawTop());
+
+  // PWA install
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+
+  renderLSteps();renderWSteps();ensureGrid();renderDepthGrid();updSlice();renderSaved();setTimeout(draw,50);window.addEventListener('resize',draw);
+})();
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+</script>
+</body>
+</html>
