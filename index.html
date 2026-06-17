@@ -9,85 +9,232 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.svg">
 <link rel="apple-touch-icon" href="icon-192.svg">
-<title>Trench Planner</title>
+<title>Trench Construction Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
+/* === GLOBAL RESET === */
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;color:#222;background:#f8f9fa;-webkit-tap-highlight-color:transparent}
-.app{max-width:1200px;margin:0 auto;padding:8px}
-h1{font-size:16px;font-weight:700;color:#1e3a5f;margin-bottom:8px;display:flex;align-items:center;gap:8px}
-h1 svg{width:22px;height:22px}
-.controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
-.card{background:#fff;border-radius:10px;padding:12px;flex:1;min-width:220px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.card h3{font-size:12px;font-weight:700;margin-bottom:8px;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
-.row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.row label{font-size:12px;min-width:46px;color:#64748b}
-.row input{width:68px;padding:4px 6px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;background:#fff;color:#222}
-.row span{font-size:11px;color:#94a3b8}
-.sec{margin-top:8px;border-top:1px solid #f1f5f9;padding-top:8px}
-.step-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-.tag{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:11px}
-.tag input{width:42px;padding:1px 4px;border:1px solid #e2e8f0;border-radius:4px;font-size:11px;text-align:center}
-.tag .xb{cursor:pointer;color:#ef4444;font-weight:bold;margin-left:2px}
-.depth-grid{border-collapse:collapse;font-size:11px;margin-top:6px;width:100%}
-.depth-grid th,.depth-grid td{border:1px solid #e2e8f0;padding:4px 6px;text-align:center}
-.depth-grid th{background:#f8fafc;font-weight:600;font-size:10px;color:#64748b}
-.depth-grid td input{width:50px;padding:2px 4px;border:1px solid #e2e8f0;border-radius:4px;font-size:12px;text-align:center}
-.btn{padding:3px 10px;font-size:11px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#fff;color:#222;font-weight:500}
-.btn:hover{background:#f8fafc}
-.btn-p{background:#2563eb;color:#fff;border-color:#2563eb}
-.btn-p:hover{background:#1d4ed8}
-.btn-d{color:#ef4444;border-color:#ef4444}
-.btn-d:hover{background:#fef2f2}
-.views{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.vpanel{flex:1;min-width:300px}
-.vpanel h3{font-size:12px;font-weight:700;margin-bottom:4px;color:#64748b}
-.cwrap{position:relative;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-canvas{display:block;width:100%}
-.equip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:2px dashed #cbd5e1;border-radius:8px;cursor:grab;font-size:12px;user-select:none;margin-top:4px;margin-right:6px}
-.equip:active{cursor:grabbing;opacity:.7}
-.dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
-.pitem{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;margin-bottom:4px;background:#fff;border:1px solid #f1f5f9}
-.pitem .info{flex:1;font-size:12px}
-.rbtn{padding:3px 10px;font-size:11px;border:1px solid #ef4444;color:#ef4444;border-radius:6px;cursor:pointer;background:transparent;font-weight:600}
-.rbtn:hover{background:#ef4444;color:#fff}
-.tbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.ubtn{padding:4px 12px;font-size:11px;border:1px solid #6366f1;color:#6366f1;border-radius:6px;cursor:pointer;background:transparent}
-.ubtn:hover{background:#6366f1;color:#fff}
-.ubtn:disabled{opacity:.3;cursor:default;background:transparent;color:#6366f1}
-.clbtn{padding:4px 12px;font-size:11px;border:1px solid #ef4444;color:#ef4444;border-radius:6px;cursor:pointer;background:transparent}
-.clbtn:hover{background:#ef4444;color:#fff}
-.hint{font-size:10px;color:#94a3b8;margin-top:4px;font-style:italic}
-.trash{position:absolute;bottom:0;left:0;right:0;height:0;background:rgba(239,68,68,.06);border-top:2px dashed #ef4444;display:flex;align-items:center;justify-content:center;font-size:12px;color:#ef4444;font-weight:600;transition:height .15s;pointer-events:none;overflow:hidden;border-radius:0 0 10px 10px}
-.trash.on{height:38px}
-.stoggle{display:flex;gap:4px;margin-bottom:6px}
-.stoggle button{padding:4px 12px;font-size:11px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#fff;color:#222}
-.stoggle button.on{background:#2563eb;color:#fff;border-color:#2563eb}
-.sslider{display:flex;align-items:center;gap:6px;margin-bottom:4px}
-.sslider input[type=range]{flex:1;height:4px;accent-color:#2563eb}
-.sslider span{font-size:11px;min-width:55px;color:#64748b}
-.savebar{background:#fff;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.savebar input[type=text]{flex:1;min-width:120px;padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px}
-.sbtn{padding:6px 14px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;font-weight:600;background:#fff;color:#222}
-.sbtn:hover{background:#f8fafc}
-.sbtn-g{background:#16a34a;color:#fff;border-color:#16a34a}.sbtn-g:hover{background:#15803d}
-.sbtn-v{background:#7c3aed;color:#fff;border-color:#7c3aed}.sbtn-v:hover{background:#6d28d9}
-.sitem{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#f8fafc;border:1px solid #f1f5f9;cursor:pointer;transition:background .1s}
-.sitem:hover{background:#eff6ff}
-.sitem .sn{flex:1;font-size:12px;font-weight:600}
-.sitem .sm{font-size:10px;color:#94a3b8;white-space:nowrap}
-.sitem .sd{padding:2px 8px;font-size:10px;border:1px solid #ef4444;color:#ef4444;border-radius:4px;cursor:pointer;background:transparent}
-.sitem .sd:hover{background:#ef4444;color:#fff}
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
-.toast.show{opacity:1}
-.empty{font-size:12px;color:#94a3b8}
+body{font-family:system-ui,-apple-system,sans-serif;min-height:100vh;margin:0;-webkit-tap-highlight-color:transparent}
+
+/* === SITE NAV (shared) === */
+.site-nav{display:flex;align-items:center;gap:6px;padding:6px 16px;background:#1e3a5f;font-family:system-ui,-apple-system,sans-serif}
+.site-nav .logo{font-size:13px;font-weight:700;color:#fff;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:6px}
+.site-nav .logo svg{width:18px;height:18px}
+.site-nav .nav-tab{padding:5px 14px;border-radius:6px;font-size:12px;font-weight:600;color:rgba(255,255,255,.6);text-decoration:none;transition:all .15s;border:none;background:transparent;cursor:pointer;font-family:system-ui,-apple-system,sans-serif}
+.site-nav .nav-tab:hover{color:#fff}
+.site-nav .nav-tab.active{background:rgba(255,255,255,.15);color:#fff}
+
+/* === TRENCH PAGE STYLES === */
+#page-trench{color:#222;background:#f8f9fa}
+#page-trench .app{max-width:1200px;margin:0 auto;padding:8px}
+#page-trench h1{font-size:16px;font-weight:700;color:#1e3a5f;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+#page-trench h1 svg{width:22px;height:22px}
+#page-trench .controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+#page-trench .card{background:#fff;border-radius:10px;padding:12px;flex:1;min-width:220px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#page-trench .card h3{font-size:12px;font-weight:700;margin-bottom:8px;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+#page-trench .row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#page-trench .row label{font-size:12px;min-width:46px;color:#64748b}
+#page-trench .row input{width:68px;padding:4px 6px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;background:#fff;color:#222}
+#page-trench .row span{font-size:11px;color:#94a3b8}
+#page-trench .sec{margin-top:8px;border-top:1px solid #f1f5f9;padding-top:8px}
+#page-trench .step-tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#page-trench .tag{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:11px}
+#page-trench .tag input{width:42px;padding:1px 4px;border:1px solid #e2e8f0;border-radius:4px;font-size:11px;text-align:center}
+#page-trench .tag .xb{cursor:pointer;color:#ef4444;font-weight:bold;margin-left:2px}
+#page-trench .depth-grid{border-collapse:collapse;font-size:11px;margin-top:6px;width:100%}
+#page-trench .depth-grid th,#page-trench .depth-grid td{border:1px solid #e2e8f0;padding:4px 6px;text-align:center}
+#page-trench .depth-grid th{background:#f8fafc;font-weight:600;font-size:10px;color:#64748b}
+#page-trench .depth-grid td input{width:50px;padding:2px 4px;border:1px solid #e2e8f0;border-radius:4px;font-size:12px;text-align:center}
+#page-trench .btn{padding:3px 10px;font-size:11px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#fff;color:#222;font-weight:500}
+#page-trench .btn:hover{background:#f8fafc}
+#page-trench .btn-p{background:#2563eb;color:#fff;border-color:#2563eb}
+#page-trench .btn-p:hover{background:#1d4ed8}
+#page-trench .btn-d{color:#ef4444;border-color:#ef4444}
+#page-trench .btn-d:hover{background:#fef2f2}
+#page-trench .views{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#page-trench .vpanel{flex:1;min-width:300px}
+#page-trench .vpanel h3{font-size:12px;font-weight:700;margin-bottom:4px;color:#64748b}
+#page-trench .cwrap{position:relative;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+#page-trench canvas{display:block;width:100%}
+#page-trench .equip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:2px dashed #cbd5e1;border-radius:8px;cursor:grab;font-size:12px;user-select:none;margin-top:4px;margin-right:6px}
+#page-trench .equip:active{cursor:grabbing;opacity:.7}
+#page-trench .dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+#page-trench .pitem{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;margin-bottom:4px;background:#fff;border:1px solid #f1f5f9}
+#page-trench .pitem .info{flex:1;font-size:12px}
+#page-trench .rbtn{padding:3px 10px;font-size:11px;border:1px solid #ef4444;color:#ef4444;border-radius:6px;cursor:pointer;background:transparent;font-weight:600}
+#page-trench .rbtn:hover{background:#ef4444;color:#fff}
+#page-trench .tbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#page-trench .ubtn{padding:4px 12px;font-size:11px;border:1px solid #6366f1;color:#6366f1;border-radius:6px;cursor:pointer;background:transparent}
+#page-trench .ubtn:hover{background:#6366f1;color:#fff}
+#page-trench .ubtn:disabled{opacity:.3;cursor:default;background:transparent;color:#6366f1}
+#page-trench .clbtn{padding:4px 12px;font-size:11px;border:1px solid #ef4444;color:#ef4444;border-radius:6px;cursor:pointer;background:transparent}
+#page-trench .clbtn:hover{background:#ef4444;color:#fff}
+#page-trench .hint{font-size:10px;color:#94a3b8;margin-top:4px;font-style:italic}
+#page-trench .trash{position:absolute;bottom:0;left:0;right:0;height:0;background:rgba(239,68,68,.06);border-top:2px dashed #ef4444;display:flex;align-items:center;justify-content:center;font-size:12px;color:#ef4444;font-weight:600;transition:height .15s;pointer-events:none;overflow:hidden;border-radius:0 0 10px 10px}
+#page-trench .trash.on{height:38px}
+#page-trench .stoggle{display:flex;gap:4px;margin-bottom:6px}
+#page-trench .stoggle button{padding:4px 12px;font-size:11px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#fff;color:#222}
+#page-trench .stoggle button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+#page-trench .sslider{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#page-trench .sslider input[type=range]{flex:1;height:4px;accent-color:#2563eb}
+#page-trench .sslider span{font-size:11px;min-width:55px;color:#64748b}
+#page-trench .savebar{background:#fff;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#page-trench .savebar input[type=text]{flex:1;min-width:120px;padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px}
+#page-trench .sbtn{padding:6px 14px;font-size:12px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;font-weight:600;background:#fff;color:#222}
+#page-trench .sbtn:hover{background:#f8fafc}
+#page-trench .sbtn-g{background:#16a34a;color:#fff;border-color:#16a34a}
+#page-trench .sbtn-g:hover{background:#15803d}
+#page-trench .sbtn-v{background:#7c3aed;color:#fff;border-color:#7c3aed}
+#page-trench .sbtn-v:hover{background:#6d28d9}
+#page-trench .sitem{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:#f8fafc;border:1px solid #f1f5f9;cursor:pointer;transition:background .1s}
+#page-trench .sitem:hover{background:#eff6ff}
+#page-trench .sitem .sn{flex:1;font-size:12px;font-weight:600}
+#page-trench .sitem .sm{font-size:10px;color:#94a3b8;white-space:nowrap}
+#page-trench .sitem .sd{padding:2px 8px;font-size:10px;border:1px solid #ef4444;color:#ef4444;border-radius:4px;cursor:pointer;background:transparent}
+#page-trench .sitem .sd:hover{background:#ef4444;color:#fff}
+#page-trench .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+#page-trench .toast.show{opacity:1}
+#page-trench .empty{font-size:12px;color:#94a3b8}
+#page-trench .sta-toggle{display:flex;gap:4px;margin-bottom:8px}
+#page-trench .sta-toggle button{padding:4px 14px;font-size:11px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#fff;color:#222;font-weight:500}
+#page-trench .sta-toggle button.on{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
+#page-trench .sta-row{display:flex;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+#page-trench .sta-row label{font-size:12px;color:#64748b;min-width:36px}
+#page-trench .sta-input{display:inline-flex;align-items:center;gap:0;font-size:13px}
+#page-trench .sta-input input{width:36px;padding:4px 4px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;text-align:center;font-weight:600;background:#fff;color:#222}
+#page-trench .sta-input .plus{padding:0 3px;font-weight:700;color:#64748b;font-size:14px}
+#page-trench .sta-result{font-size:12px;color:#16a34a;font-weight:600;margin-left:8px}
 @media(max-width:640px){
-  .controls{flex-direction:column}
-  .views{flex-direction:column}
-  .vpanel{min-width:0}
+  #page-trench .controls{flex-direction:column}
+  #page-trench .views{flex-direction:column}
+  #page-trench .vpanel{min-width:0}
 }
+
+/* === DUCTBANK PAGE STYLES === */
+#page-ductbank{
+  --bg:#0f1117;--surface:#161b27;--surface2:#1e2535;--surface3:#252d3e;
+  --border:#2a3348;--border2:#333d55;
+  --accent:#3d8ef0;--accent2:#1a5fad;--accent-dim:rgba(61,142,240,0.15);
+  --green:#22c55e;--green-dim:rgba(34,197,94,0.12);
+  --red:#ef4444;--red-dim:rgba(239,68,68,0.12);
+  --amber:#f59e0b;--amber-dim:rgba(245,158,11,0.12);
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+  --radius:8px;--radius2:12px;
+  background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.5;
+}
+#page-ductbank .db-app{display:flex;height:calc(100vh - 38px);overflow:hidden;}
+#page-ductbank .calc-panel{flex:0 0 560px;overflow-y:auto;border-right:1px solid var(--border);display:flex;flex-direction:column;}
+#page-ductbank .history-panel{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0;}
+#page-ductbank .topbar{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--surface);position:sticky;top:0;z-index:10;}
+#page-ductbank .topbar h1{font-size:13px;font-weight:600;font-family:var(--mono);color:var(--text);flex:1;letter-spacing:.04em;}
+#page-ductbank .badge{font-size:10px;font-family:var(--mono);color:var(--accent);background:var(--accent-dim);padding:2px 8px;border-radius:20px;border:1px solid rgba(61,142,240,.25);}
+#page-ductbank .toggle-group{display:flex;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;}
+#page-ductbank .toggle-group button{border:none;background:transparent;padding:5px 12px;font-size:11px;font-family:var(--mono);cursor:pointer;color:var(--text3);transition:all .15s;white-space:nowrap;}
+#page-ductbank .toggle-group button.active{background:var(--accent);color:#fff;font-weight:600;}
+#page-ductbank .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:15px 17px;margin:0 14px 10px;}
+#page-ductbank .card:first-of-type{margin-top:14px;}
+#page-ductbank .slabel{font-size:10px;font-weight:600;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin:0 0 11px;}
+#page-ductbank .row{display:flex;gap:9px;flex-wrap:wrap;}
+#page-ductbank .field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:85px;}
+#page-ductbank .field label{font-size:11px;color:var(--text3);font-family:var(--mono);}
+#page-ductbank .field input,#page-ductbank .field select{width:100%;padding:6px 9px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;font-family:var(--mono);outline:none;transition:border-color .15s;}
+#page-ductbank .field input:focus,#page-ductbank .field select:focus{border-color:var(--accent);}
+#page-ductbank .field select option{background:var(--surface2);}
+#page-ductbank .ct-head{display:grid;grid-template-columns:1.8fr 0.9fr 0.7fr 0.7fr 26px;gap:7px;padding:0 4px 7px;border-bottom:1px solid var(--border);margin-bottom:3px;}
+#page-ductbank .ct-head span{font-size:10px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;}
+#page-ductbank .ct-row{display:grid;grid-template-columns:1.8fr 0.9fr 0.7fr 0.7fr 26px;gap:7px;align-items:center;padding:3px 4px;border-radius:6px;}
+#page-ductbank .ct-row:hover{background:var(--surface2);}
+#page-ductbank .ct-row input,#page-ductbank .ct-row select{padding:5px 7px;font-size:11px;}
+#page-ductbank .swatch{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+#page-ductbank .del-btn{width:24px;height:24px;border-radius:6px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text3);font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0;}
+#page-ductbank .del-btn:hover{background:var(--red-dim);color:var(--red);border-color:rgba(239,68,68,.4);}
+#page-ductbank .add-btn{width:100%;border:1px dashed var(--border2);border-radius:var(--radius);background:transparent;cursor:pointer;color:var(--text3);font-size:11px;font-family:var(--mono);padding:6px;margin-top:7px;transition:all .15s;}
+#page-ductbank .add-btn:hover{border-color:var(--accent);color:var(--accent);}
+#page-ductbank .od-hint{font-size:10px;color:var(--text3);font-family:var(--mono);}
+#page-ductbank .layer-section{margin-top:12px;}
+#page-ductbank .layer-block{border:1px solid var(--border2);border-radius:var(--radius);margin-bottom:8px;overflow:hidden;}
+#page-ductbank .layer-header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface2);border-bottom:1px solid var(--border);}
+#page-ductbank .layer-title{font-size:11px;font-weight:600;font-family:var(--mono);color:var(--accent);flex:1;}
+#page-ductbank .layer-count{font-size:10px;font-family:var(--mono);color:var(--text3);}
+#page-ductbank .layer-pipes{padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;}
+#page-ductbank .layer-tag{font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:20px;border:1px solid var(--border2);color:var(--text2);background:var(--surface);display:flex;align-items:center;gap:5px;}
+#page-ductbank #crossSvg{width:100%;height:180px;display:block;}
+#page-ductbank .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+#page-ductbank .metric{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:11px;}
+#page-ductbank .metric .ml{font-size:10px;font-family:var(--mono);color:var(--text3);margin:0 0 3px;text-transform:uppercase;letter-spacing:.06em;}
+#page-ductbank .metric .mv{font-size:17px;font-weight:600;font-family:var(--mono);margin:0;}
+#page-ductbank .metric .ms{font-size:10px;color:var(--text3);font-family:var(--mono);margin:2px 0 0;}
+#page-ductbank .metric.hi .mv{color:var(--accent);}
+#page-ductbank .metric.ok .mv{color:var(--green);}
+#page-ductbank hr{border:none;border-top:1px solid var(--border);margin:12px 0;}
+#page-ductbank .bt{width:100%;border-collapse:collapse;font-size:11px;}
+#page-ductbank .bt th{text-align:left;font-weight:600;font-family:var(--mono);color:var(--text3);padding:4px 7px;border-bottom:1px solid var(--border);font-size:10px;text-transform:uppercase;letter-spacing:.05em;}
+#page-ductbank .bt td{padding:5px 7px;border-bottom:1px solid var(--border);font-family:var(--mono);}
+#page-ductbank .bt tr:last-child td{border-bottom:none;}
+#page-ductbank .bt td.num{text-align:right;}
+#page-ductbank .swatch-cell{display:flex;align-items:center;gap:6px;}
+#page-ductbank .check-row{display:flex;align-items:center;gap:8px;padding:4px 7px;border-radius:6px;margin-bottom:2px;}
+#page-ductbank .check-row:hover{background:var(--surface2);}
+#page-ductbank .check-label{flex:1;font-size:11px;font-family:var(--mono);}
+#page-ductbank .check-val{font-size:10px;font-family:var(--mono);color:var(--text3);min-width:70px;text-align:right;}
+#page-ductbank .pass-badge{font-size:10px;font-family:var(--mono);font-weight:600;padding:2px 7px;border-radius:20px;}
+#page-ductbank .pass-badge.pass{color:var(--green);background:var(--green-dim);}
+#page-ductbank .pass-badge.fail{color:var(--red);background:var(--red-dim);}
+#page-ductbank .warn-bar{font-size:11px;padding:7px 11px;border-radius:var(--radius);margin-top:7px;font-family:var(--mono);display:none;}
+#page-ductbank .warn-bar.amber{color:var(--amber);background:var(--amber-dim);border:1px solid rgba(245,158,11,.25);}
+#page-ductbank .warn-bar.red{color:var(--red);background:var(--red-dim);border:1px solid rgba(239,68,68,.25);}
+#page-ductbank .action-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 14px 22px;}
+#page-ductbank .btn{flex:1;min-width:90px;padding:8px 12px;border-radius:var(--radius);border:none;font-size:12px;font-family:var(--mono);font-weight:600;cursor:pointer;transition:all .15s;text-align:center;}
+#page-ductbank .btn.primary{background:var(--accent);color:#fff;}
+#page-ductbank .btn.primary:hover{background:var(--accent2);}
+#page-ductbank .btn.ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border2);}
+#page-ductbank .btn.ghost:hover{background:var(--surface3);color:var(--text);}
+#page-ductbank .hist-topbar{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--surface);position:sticky;top:0;z-index:10;}
+#page-ductbank .hist-topbar h2{font-size:12px;font-weight:600;font-family:var(--mono);color:var(--text);white-space:nowrap;}
+#page-ductbank .search-box{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:0 9px;flex:1;min-width:0;}
+#page-ductbank .search-box input{border:none;background:transparent;color:var(--text);font-size:12px;font-family:var(--mono);outline:none;padding:6px 0;width:100%;}
+#page-ductbank .search-box input::placeholder{color:var(--text3);}
+#page-ductbank .filter-row{padding:9px 18px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);}
+#page-ductbank .filter-select{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text2);font-size:11px;font-family:var(--mono);padding:4px 7px;outline:none;}
+#page-ductbank .hist-body{flex:1;padding:14px 18px;}
+#page-ductbank .hist-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:280px;gap:10px;color:var(--text3);}
+#page-ductbank .hist-empty .big{font-size:32px;}
+#page-ductbank .hist-empty p{font-size:11px;font-family:var(--mono);}
+#page-ductbank .hcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:14px;margin-bottom:9px;transition:border-color .15s;}
+#page-ductbank .hcard:hover{border-color:var(--border2);}
+#page-ductbank .hcard.active{border-color:var(--accent);background:var(--surface2);}
+#page-ductbank .hcard-name{font-size:13px;font-weight:600;font-family:var(--mono);color:var(--text);}
+#page-ductbank .hcard-date{font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:9px;margin-top:1px;}
+#page-ductbank .hcard-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px;}
+#page-ductbank .hcard-stat{background:var(--surface2);border-radius:6px;padding:7px 9px;}
+#page-ductbank .hcard-stat .k{font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:2px;}
+#page-ductbank .hcard-stat .v{font-size:12px;font-family:var(--mono);font-weight:600;color:var(--text);}
+#page-ductbank .layer-summary{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;}
+#page-ductbank .ltag{font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:20px;border:1px solid var(--border2);color:var(--text2);background:var(--surface2);}
+#page-ductbank .hcard-actions{display:flex;gap:7px;}
+#page-ductbank .hbtn{padding:5px 11px;border-radius:6px;border:1px solid var(--border2);background:transparent;font-size:10px;font-family:var(--mono);font-weight:600;cursor:pointer;color:var(--text2);transition:all .15s;text-transform:uppercase;letter-spacing:.04em;}
+#page-ductbank .hbtn:hover{background:var(--surface2);color:var(--text);}
+#page-ductbank .hbtn.open{color:var(--accent);border-color:rgba(61,142,240,.35);}
+#page-ductbank .hbtn.open:hover{background:var(--accent-dim);}
+#page-ductbank .hbtn.del{color:var(--red);border-color:rgba(239,68,68,.3);}
+#page-ductbank .hbtn.del:hover{background:var(--red-dim);}
+#dbToast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface3,#252d3e);border:1px solid var(--border2,#333d55);border-radius:8px;padding:9px 18px;font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--text,#e2e8f0);opacity:0;transition:all .3s;pointer-events:none;z-index:9999;white-space:nowrap;}
+#dbToast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#dbToast.green{border-color:rgba(34,197,94,.4);color:var(--green,#22c55e);}
+@media(max-width:900px){#page-ductbank .db-app{flex-direction:column;height:auto;overflow:auto;}#page-ductbank .calc-panel{flex:none;border-right:none;border-bottom:1px solid var(--border);}#page-ductbank .history-panel{flex:none;}}
 </style>
 </head>
 <body>
+<nav class="site-nav">
+  <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 10h18v8H3z"/><path d="M7 10V6h10v4"/></svg>Trench Construction Tools</span>
+  <button class="nav-tab active" data-page="trench" onclick="showPage('trench')">Trench Planner</button>
+  <button class="nav-tab" data-page="ductbank" onclick="showPage('ductbank')">Duct Bank Calc</button>
+</nav>
+
+<div id="page-trench">
 <div class="app">
   <h1>
     <svg viewBox="0 0 24 24" fill="none" stroke="#1e3a5f" stroke-width="2"><path d="M3 10h18v8H3z"/><path d="M7 10V6h10v4"/></svg>
@@ -108,10 +255,36 @@ canvas{display:block;width:100%}
   <div class="controls">
     <div class="card" style="min-width:320px;flex:2">
       <h3>Trench Dimensions & Depth</h3>
-      <div style="display:flex;gap:12px;margin-bottom:4px">
-        <div class="row"><label>Length L</label><input id="trenchL" type="number" value="10" min="1" step="0.5"><span>m</span></div>
-        <div class="row"><label>Width W</label><input id="trenchW" type="number" value="3" min="0.5" step="0.5"><span>m</span></div>
+      <div class="sta-toggle">
+        <button id="btnSta" class="on" onclick="setStaMode(true)">Station Mode</button>
+        <button id="btnManual" onclick="setStaMode(false)">Manual Length</button>
       </div>
+      <div id="staInputs">
+        <div class="sta-row">
+          <label>Start</label>
+          <div class="sta-input">
+            <input id="staStartA" type="number" value="0" min="0" max="9">
+            <span class="plus">+</span>
+            <input id="staStartB" type="number" value="100" min="0" max="999" style="width:46px">
+          </div>
+          <label style="margin-left:10px">End</label>
+          <div class="sta-input">
+            <input id="staEndA" type="number" value="0" min="0" max="9">
+            <span class="plus">+</span>
+            <input id="staEndB" type="number" value="120" min="0" max="999" style="width:46px">
+          </div>
+          <span class="sta-result" id="staResult">= 20m</span>
+        </div>
+      </div>
+      <div id="manualLength" style="display:none">
+        <div class="row"><label>Length L</label><input id="trenchLManual" type="number" value="10" min="1" step="0.5"><span>m</span></div>
+      </div>
+      <div class="row" style="margin-bottom:4px">
+        <label>Width W</label><input id="trenchW" type="number" value="3" min="0.5" step="0.5"><span>m</span>
+        <span style="margin-left:12px;font-size:12px;color:#64748b">Length:</span>
+        <span id="trenchLDisplay" style="font-size:13px;font-weight:700;color:#1e3a5f">20m</span>
+      </div>
+      <input type="hidden" id="trenchL" value="20">
       <div class="sec">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <span style="font-size:12px;font-weight:600">Length Steps (from left)</span>
@@ -136,14 +309,14 @@ canvas{display:block;width:100%}
       <div class="row"><label>Length</label><input id="cageL" type="number" value="3" min="0.5" step="0.5"><span>m</span></div>
       <div class="row"><label>Width</label><input id="cageW" type="number" value="2.4" min="0.5" step="0.5"><span>m</span></div>
       <div class="row"><label>Height</label><input id="cageH" type="number" value="2.4" min="0.5" step="0.5"><span>m</span></div>
-      <div><div class="equip" draggable="true" data-type="cage"><div class="dot" style="background:#3b82f6"></div>Drag into Trench</div></div>
+      <div><div class="equip" draggable="true" data-type="cage"><div class="dot" style="background:#ef4444"></div>Drag into Trench</div></div>
     </div>
     <div class="card">
       <h3>Air Shore</h3>
       <div class="row"><label>Length</label><input id="shoreL" type="number" value="2.4" min="0.5" step="0.5"><span>m</span></div>
       <div class="row"><label>Width</label><input id="shoreW" type="number" value="0.3" min="0.1" step="0.1"><span>m</span></div>
       <div class="row"><label>Height</label><input id="shoreH" type="number" value="2" min="0.5" step="0.5"><span>m</span></div>
-      <div><div class="equip" draggable="true" data-type="shore"><div class="dot" style="background:#f59e0b"></div>Drag into Trench</div></div>
+      <div><div class="equip" draggable="true" data-type="shore"><div class="dot" style="background:#222"></div>Drag into Trench</div></div>
     </div>
   </div>
 
@@ -175,18 +348,153 @@ canvas{display:block;width:100%}
     </div>
     <div id="placedList"><span class="empty">No equipment placed</span></div>
   </div>
+
+  <div class="card" style="max-width:700px;margin-bottom:20px">
+    <h3>Asphalt</h3>
+    <div class="row"><label>Depth</label><input id="asphaltD" type="number" value="0.1" min="0.01" step="0.01"><span>m</span>
+      <span id="asphaltResult" style="margin-left:12px;font-size:12px;color:#64748b"></span>
+    </div>
+  </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="trenchToast"></div>
+</div>
+
+<div id="page-ductbank" style="display:none">
+<div class="db-app">
+  <div class="calc-panel">
+    <div class="topbar">
+      <h1 id="ttTitle">管沟混凝土计算器</h1>
+      <span class="badge">PVC</span>
+      <div class="toggle-group" id="langToggle">
+        <button onclick="setLang('zh')">中文</button>
+        <button class="active" onclick="setLang('en')">EN</button>
+      </div>
+      <div class="toggle-group" id="utoggle">
+        <button class="active" onclick="setUnit('metric')" id="btnMetric">公制</button>
+        <button onclick="setUnit('imperial')" id="btnImperial">英制</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="slabel" id="lblCardProject">项目名称</p>
+      <div class="field"><label id="lblProject">项目</label><input type="text" id="projName" placeholder="例：主街馈线 — 第3段" style="font-family:var(--sans)"></div>
+    </div>
+    <div class="card">
+      <p class="slabel" id="lblCardFormwork">模板尺寸</p>
+      <div class="row">
+        <div class="field"><label id="lbW">宽度 (m)</label><input type="number" id="fwW" value="1.0" min="0.01" step="0.01" oninput="calc()"></div>
+        <div class="field"><label id="lbH">高度 (m)</label><input type="number" id="fwH" value="0.8" min="0.01" step="0.01" oninput="calc()"></div>
+        <div class="field"><label id="lbL">长度 (m)</label><input type="number" id="fwL" value="100" min="0.01" step="1" oninput="calc()"></div>
+      </div>
+      <div style="margin-top:12px;"><svg id="crossSvg" viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    </div>
+    <div class="card">
+      <p class="slabel" id="lblCardCover">保护层与间距</p>
+      <div class="row">
+        <div class="field"><label id="lbCTB">上下保护层 (mm)</label><input type="number" id="covTB" value="75" min="0" step="5" oninput="calc()"></div>
+        <div class="field"><label id="lbCS">侧面保护层 (mm)</label><input type="number" id="covS" value="75" min="0" step="5" oninput="calc()"></div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div class="field"><label id="lbSP">管道间距 (mm)</label><input type="number" id="spacing" value="38" min="0" step="1" oninput="calc()"></div>
+        <div class="field"><label id="lbSEP">隔离垫厚度 (mm)</label><input type="number" id="sepThk" value="0" min="0" step="1" oninput="calc()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="slabel" id="lblCardConduits">PVC 管道 — 含层位设置</p>
+      <div class="ct-head">
+        <span id="thSize">规格</span><span id="thOD">外径</span><span id="thQty">数量</span><span id="thLayer">层位</span><span></span>
+      </div>
+      <div id="conduitList"></div>
+      <button class="add-btn" id="btnAddConduit" onclick="addConduit()">+ 添加管道规格</button>
+      <div class="warn-bar amber" id="warnFit">⚠ 管道可能超出保护层范围，请核查布局。</div>
+      <div class="warn-bar red" id="warnCover">✗ 保护层检查未通过。</div>
+      <div class="layer-section" id="layerPreview"></div>
+    </div>
+    <div class="card">
+      <p class="slabel" id="lblCardChecks">保护层检查</p>
+      <div id="coverChecks"></div>
+    </div>
+    <div class="card">
+      <p class="slabel" id="lblCardCost">造价与损耗</p>
+      <div class="row">
+        <div class="field"><label id="lbCost">混凝土单价 ($/m³)</label><input type="number" id="unitCost" value="180" min="0" step="1" oninput="calc()"></div>
+        <div class="field"><label id="lbWaste">损耗率 (%)</label><input type="number" id="waste" value="5" min="0" max="50" step="0.5" oninput="calc()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="slabel" id="lblCardResults">计算结果</p>
+      <div class="metrics">
+        <div class="metric"><p class="ml" id="mFW">模板体积</p><p class="mv" id="rFW">—</p><p class="ms" id="rFWa"></p></div>
+        <div class="metric"><p class="ml" id="mCD">管道置换体积</p><p class="mv" id="rCD">—</p><p class="ms" id="rCDa"></p></div>
+        <div class="metric hi"><p class="ml" id="mNet">净混凝土量</p><p class="mv" id="rNet">—</p><p class="ms" id="rNeta"></p></div>
+        <div class="metric ok"><p class="ml" id="mOrd">订购量（含损耗）</p><p class="mv" id="rOrd">—</p><p class="ms" id="rOrda"></p></div>
+      </div>
+      <hr>
+      <div class="metrics">
+        <div class="metric"><p class="ml" id="mCost">估算造价</p><p class="mv ok" id="rCost">—</p><p class="ms" id="rCostSub"></p></div>
+        <div class="metric"><p class="ml" id="mRatio">空隙率</p><p class="mv" id="rRatio">—</p><p class="ms" id="mRatioSub">占模板体积百分比</p></div>
+      </div>
+      <hr>
+      <p class="slabel" id="lblBreakdown" style="margin-bottom:8px;">各管型明细</p>
+      <div id="breakdown"></div>
+    </div>
+    <div class="action-row">
+      <button class="btn primary" id="btnSave" onclick="saveCalc()">保存记录</button>
+      <button class="btn ghost" onclick="exportPDF()">PDF</button>
+      <button class="btn ghost" onclick="exportCSV()">CSV</button>
+    </div>
+  </div>
+
+  <div class="history-panel">
+    <div class="hist-topbar">
+      <h2 id="ttHistory">历史记录</h2>
+      <div class="search-box">
+        <span style="color:var(--text3);font-size:12px;">⌕</span>
+        <input type="text" id="searchInput" placeholder="搜索项目..." oninput="renderHistory()">
+      </div>
+    </div>
+    <div class="filter-row">
+      <span style="font-size:10px;font-family:var(--mono);color:var(--text3);" id="lblSort">排序：</span>
+      <select class="filter-select" id="sortSel" onchange="renderHistory()">
+        <option value="newest" id="sortNewest">最新优先</option>
+        <option value="oldest" id="sortOldest">最早优先</option>
+        <option value="name" id="sortName">名称 A→Z</option>
+        <option value="vol" id="sortVol">体积最大</option>
+      </select>
+      <span style="flex:1"></span>
+      <button class="hbtn" id="btnExpCSV" onclick="exportHistoryCSV()">导出 CSV</button>
+      <button class="hbtn open" id="btnExpPDF" onclick="exportHistoryPDF()">导出 PDF</button>
+      <button class="hbtn del" id="btnClearAll" onclick="dbClearAll()">清空</button>
+    </div>
+    <div class="hist-body" id="histBody"></div>
+  </div>
+</div>
+<div id="dbToast"></div>
+</div>
 
 <script>
+/* === showPage tab switcher === */
+function showPage(p) {
+  ['trench','ductbank'].forEach(function(pg) {
+    document.getElementById('page-'+pg).style.display = pg===p ? '' : 'none';
+  });
+  document.querySelectorAll('.site-nav .nav-tab').forEach(function(t) {
+    t.classList.toggle('active', t.dataset.page === p);
+  });
+  setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 50);
+}
+
+/* ========================================
+   TRENCH PLANNER IIFE
+   ======================================== */
 (function(){
   const SK='trench_saves_v4';
   let curSaveId=null;
-  let lSteps=[5],wSteps=[];
+  let lSteps=[10],wSteps=[];
   let depthGrid=[[3,2]];
   let placed=[],hist=[],nextId=1;
   const MH=30;
   let sideDir='L',slicePos=50;
+  let staMode=true;
   let topDrag={a:false,i:-1,ox:0,oy:0,s:false};
   let sideDrag={a:false,i:-1,ox:0,oy:0,s:false};
 
@@ -195,9 +503,43 @@ canvas{display:block;width:100%}
   const TZ=document.getElementById('trashZone'),TSZ=document.getElementById('trashZoneSide');
 
   const v=id=>parseFloat(document.getElementById(id).value)||0;
+
+  // Station helpers
+  function staToMeters(a,b){return a*1000+b}
+  function calcStaLength(){
+    const s=staToMeters(v('staStartA'),v('staStartB'));
+    const e=staToMeters(v('staEndA'),v('staEndB'));
+    return Math.abs(e-s);
+  }
+  function updateTrenchL(){
+    let len;
+    if(staMode){
+      len=calcStaLength();
+      document.getElementById('staResult').textContent='= '+len+'m';
+    }else{
+      len=v('trenchLManual');
+    }
+    if(len<0.5)len=0.5;
+    document.getElementById('trenchL').value=len;
+    document.getElementById('trenchLDisplay').textContent=len+'m';
+    ensureGrid();renderDepthGrid();draw();
+  }
+  function staFormat(a,b){return a+'+'+String(b).padStart(3,'0')}
+  window.setStaMode=function(on){
+    staMode=on;
+    document.getElementById('btnSta').classList.toggle('on',on);
+    document.getElementById('btnManual').classList.toggle('on',!on);
+    document.getElementById('staInputs').style.display=on?'':'none';
+    document.getElementById('manualLength').style.display=on?'none':'';
+    updateTrenchL();
+  };
+  ['staStartA','staStartB','staEndA','staEndB'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',updateTrenchL);
+  });
+  document.getElementById('trenchLManual').addEventListener('input',updateTrenchL);
   const sv=(id,val)=>document.getElementById(id).value=val;
 
-  function toast(m,c){const t=document.getElementById('toast');t.textContent=m;t.style.background=c||'#16a34a';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+  function toast(m,c){const t=document.getElementById('trenchToast');t.textContent=m;t.style.background=c||'#16a34a';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
 
   function getLCols(){const L=v('trenchL'),cuts=[0,...lSteps.filter(x=>x>0&&x<L).sort((a,b)=>a-b),L];const r=[];for(let i=0;i<cuts.length-1;i++)r.push({from:cuts[i],to:cuts[i+1]});return r}
   function getWRows(){const W=v('trenchW'),cuts=[0,...wSteps.filter(x=>x>0&&x<W).sort((a,b)=>a-b),W];const r=[];for(let i=0;i<cuts.length-1;i++)r.push({from:cuts[i],to:cuts[i+1]});return r}
@@ -259,7 +601,9 @@ canvas{display:block;width:100%}
     const{w,h}=setupC(TC,tx,350),t=getTrench(),{s,ox,oy}=topTx(),md=maxDepth();
     tx.clearRect(0,0,w,h);
     const name=document.getElementById('trenchName').value.trim();
-    if(name){tx.fillStyle='#1e3a5f';tx.font='bold 13px system-ui';tx.textAlign='center';tx.fillText(name,w/2,16)}
+    let title=name||'';
+    if(staMode){const sa=v('staStartA'),sb=v('staStartB'),ea=v('staEndA'),eb=v('staEndB');title+=(title?' — ':'')+staFormat(sa,sb)+' to '+staFormat(ea,eb)}
+    if(title){tx.fillStyle='#1e3a5f';tx.font='bold 13px system-ui';tx.textAlign='center';tx.fillText(title,w/2,16)}
     const cols=getLCols(),rows=getWRows();ensureGrid();
     for(let ri=0;ri<rows.length;ri++){for(let ci=0;ci<cols.length;ci++){
       const c=cols[ci],r=rows[ri],d=depthGrid[ri][ci],ratio=d/md;
@@ -284,7 +628,7 @@ canvas{display:block;width:100%}
     tx.fillText(t.L+'m (L)',ox+t.L*s/2,oy-12);
     tx.save();tx.translate(ox-14,oy+t.W*s/2);tx.rotate(-Math.PI/2);tx.fillText(t.W+'m (W)',0,0);tx.restore();
     // Equipment
-    placed.forEach((p,i)=>{const eL=p.type==='cage'?v('cageL'):v('shoreL'),eW=p.type==='cage'?v('cageW'):v('shoreW'),px=ox+p.x*s,py=oy+p.y*s,pw=eL*s,ph=eW*s,ia=topDrag.a&&topDrag.i===i;tx.save();if(ia){tx.shadowColor='rgba(0,0,0,.2)';tx.shadowBlur=10;tx.shadowOffsetY=3}tx.globalAlpha=ia?.85:.7;tx.fillStyle=p.type==='cage'?'#3b82f6':'#f59e0b';tx.fillRect(px,py,pw,ph);tx.globalAlpha=1;tx.shadowBlur=0;tx.strokeStyle=p.type==='cage'?'#1d4ed8':'#d97706';tx.lineWidth=ia?3:2;tx.strokeRect(px,py,pw,ph);tx.fillStyle='#fff';tx.font='bold 11px system-ui';tx.textAlign='center';tx.fillText(p.type==='cage'?'Cage':'Shore',px+pw/2,py+ph/2+4);tx.restore()});
+    placed.forEach((p,i)=>{const eL=p.type==='cage'?v('cageL'):v('shoreL'),eW=p.type==='cage'?v('cageW'):v('shoreW'),px=ox+p.x*s,py=oy+p.y*s,pw=eL*s,ph=eW*s,ia=topDrag.a&&topDrag.i===i;tx.save();if(ia){tx.shadowColor='rgba(0,0,0,.2)';tx.shadowBlur=10;tx.shadowOffsetY=3}tx.globalAlpha=ia?.85:.7;tx.fillStyle=p.type==='cage'?'#ef4444':'#222';tx.fillRect(px,py,pw,ph);tx.globalAlpha=1;tx.shadowBlur=0;tx.strokeStyle=p.type==='cage'?'#b91c1c':'#000';tx.lineWidth=ia?3:2;tx.strokeRect(px,py,pw,ph);tx.fillStyle='#fff';tx.font='bold 11px system-ui';tx.textAlign='center';tx.fillText(p.type==='cage'?'Cage':'Shore',px+pw/2,py+ph/2+4);tx.restore()});
   }
 
   function drawSide(){
@@ -313,18 +657,22 @@ canvas{display:block;width:100%}
       let posA,lenA;
       if(sideDir==='L'){const sm=slicePos/100*t.W;if(sm<p.y||sm>p.y+eW)return;posA=p.x;lenA=eL}else{const sm=slicePos/100*t.L;if(sm<p.x||sm>p.x+eL)return;posA=p.y;lenA=eW}
       const px=ox+posA*s,pw=lenA*s,ph=eH*s,bY=gy-elev*s,py=bY-ph,ia=sideDrag.a&&sideDrag.i===idx;
-      sx.save();if(ia){sx.shadowColor='rgba(0,0,0,.2)';sx.shadowBlur=10}sx.globalAlpha=ia?.85:.7;sx.fillStyle=p.type==='cage'?'#3b82f6':'#f59e0b';sx.fillRect(px,py,pw,ph);sx.globalAlpha=1;sx.shadowBlur=0;sx.strokeStyle=p.type==='cage'?'#1d4ed8':'#d97706';sx.lineWidth=ia?3:2;sx.strokeRect(px,py,pw,ph);sx.fillStyle='#fff';sx.font='bold 10px system-ui';sx.textAlign='center';sx.fillText(p.type==='cage'?'Cage':'Shore',px+pw/2,py+ph/2+4);sx.restore();
-      sx.fillStyle=p.type==='cage'?'#1d4ed8':'#d97706';sx.font='10px system-ui';sx.textAlign='center';sx.fillText('Btm:'+(elev>=0?'+':'')+elev.toFixed(1)+'m',px+pw/2,bY+13);
+      sx.save();if(ia){sx.shadowColor='rgba(0,0,0,.2)';sx.shadowBlur=10}sx.globalAlpha=ia?.85:.7;sx.fillStyle=p.type==='cage'?'#ef4444':'#222';sx.fillRect(px,py,pw,ph);sx.globalAlpha=1;sx.shadowBlur=0;sx.strokeStyle=p.type==='cage'?'#b91c1c':'#000';sx.lineWidth=ia?3:2;sx.strokeRect(px,py,pw,ph);sx.fillStyle='#fff';sx.font='bold 10px system-ui';sx.textAlign='center';sx.fillText(p.type==='cage'?'Cage':'Shore',px+pw/2,py+ph/2+4);sx.restore();
+      sx.fillStyle=p.type==='cage'?'#b91c1c':'#000';sx.font='10px system-ui';sx.textAlign='center';sx.fillText('Btm:'+(elev>=0?'+':'')+elev.toFixed(1)+'m',px+pw/2,bY+13);
     });
   }
 
   function renderPlaced(){
     const el=document.getElementById('placedList');
     if(!placed.length){el.innerHTML='<span class="empty">No equipment placed</span>';updBtns();return}
-    el.innerHTML=placed.map((p,i)=>{const n=p.type==='cage'?'Cage':'Air Shore',c=p.type==='cage'?'#3b82f6':'#f59e0b',e=p.elevation||0;return`<div class="pitem"><div class="dot" style="background:${c}"></div><span class="info">${n} #${p.id} &mdash; Pos:(${p.x.toFixed(1)},${p.y.toFixed(1)})m Elev:${(e>=0?'+':'')+e.toFixed(1)}m</span><button class="rbtn" onclick="rmP(${i})">Remove</button></div>`}).join('');updBtns();
+    el.innerHTML=placed.map((p,i)=>{const n=p.type==='cage'?'Cage':'Air Shore',c=p.type==='cage'?'#ef4444':'#222',e=p.elevation||0;return`<div class="pitem"><div class="dot" style="background:${c}"></div><span class="info">${n} #${p.id} &mdash; Pos:(${p.x.toFixed(1)},${p.y.toFixed(1)})m Elev:${(e>=0?'+':'')+e.toFixed(1)}m</span><button class="rbtn" onclick="rmP(${i})">Remove</button></div>`}).join('');updBtns();
   }
   window.rmP=i=>{saveH();placed.splice(i,1);draw()};
-  function draw(){drawTop();drawSide();renderPlaced()}
+  const ASK='trench_autosave';
+  let _asTmr;
+  function autoSave(){clearTimeout(_asTmr);_asTmr=setTimeout(()=>{try{localStorage.setItem(ASK,JSON.stringify(gatherState()))}catch(e){}},400)}
+  function calcAsphalt(){const L=v('trenchL'),W=v('trenchW'),D=v('asphaltD'),vol=L*W*D,wt=vol*2.45;document.getElementById('asphaltResult').innerHTML='Volume: <b>'+vol.toFixed(2)+' m³</b> &middot; Weight: <b>'+wt.toFixed(2)+' t</b>'}
+  function draw(){drawTop();drawSide();renderPlaced();calcAsphalt();autoSave()}
 
   function saveH(){hist.push(JSON.parse(JSON.stringify(placed)));if(hist.length>MH)hist.shift();updBtns()}
   function updBtns(){document.getElementById('undoBtn').disabled=hist.length===0;document.getElementById('clearBtn').style.display=placed.length?'':'none'}
@@ -392,10 +740,18 @@ canvas{display:block;width:100%}
   // Save/Load
   function getSaves(){try{return JSON.parse(localStorage.getItem(SK))||[]}catch(e){return[]}}
   function putSaves(s){localStorage.setItem(SK,JSON.stringify(s))}
-  function gatherState(){return{name:document.getElementById('trenchName').value.trim()||'Untitled',trenchL:v('trenchL'),trenchW:v('trenchW'),cageL:v('cageL'),cageW:v('cageW'),cageH:v('cageH'),shoreL:v('shoreL'),shoreW:v('shoreW'),shoreH:v('shoreH'),lSteps:[...lSteps],wSteps:[...wSteps],depthGrid:JSON.parse(JSON.stringify(depthGrid)),placed:JSON.parse(JSON.stringify(placed)),nextId,sideDir,slicePos}}
+  function gatherState(){return{name:document.getElementById('trenchName').value.trim()||'Untitled',trenchL:v('trenchL'),trenchW:v('trenchW'),cageL:v('cageL'),cageW:v('cageW'),cageH:v('cageH'),shoreL:v('shoreL'),shoreW:v('shoreW'),shoreH:v('shoreH'),lSteps:[...lSteps],wSteps:[...wSteps],depthGrid:JSON.parse(JSON.stringify(depthGrid)),placed:JSON.parse(JSON.stringify(placed)),nextId,sideDir,slicePos,staMode,staStartA:v('staStartA'),staStartB:v('staStartB'),staEndA:v('staEndA'),staEndB:v('staEndB'),trenchLManual:v('trenchLManual'),asphaltD:v('asphaltD')}}
   function applyState(st){
     document.getElementById('trenchName').value=st.name||'';
-    sv('trenchL',st.trenchL);sv('trenchW',st.trenchW);sv('cageL',st.cageL);sv('cageW',st.cageW);sv('cageH',st.cageH);sv('shoreL',st.shoreL);sv('shoreW',st.shoreW);sv('shoreH',st.shoreH);
+    sv('cageL',st.cageL);sv('cageW',st.cageW);sv('cageH',st.cageH);sv('shoreL',st.shoreL);sv('shoreW',st.shoreW);sv('shoreH',st.shoreH);
+    sv('trenchW',st.trenchW);
+    // Restore station mode
+    staMode=st.staMode!=null?st.staMode:true;
+    sv('staStartA',st.staStartA||0);sv('staStartB',st.staStartB||0);
+    sv('staEndA',st.staEndA||0);sv('staEndB',st.staEndB||0);
+    sv('trenchLManual',st.trenchLManual||st.trenchL||10);
+    if(st.asphaltD!=null)sv('asphaltD',st.asphaltD);
+    setStaMode(staMode);
     lSteps=st.lSteps||[];wSteps=st.wSteps||[];depthGrid=st.depthGrid||[[2]];
     placed=st.placed||[];nextId=st.nextId||1;sideDir=st.sideDir||'L';slicePos=st.slicePos!=null?st.slicePos:50;
     document.getElementById('slicePos').value=slicePos;
@@ -420,16 +776,349 @@ canvas{display:block;width:100%}
     el.innerHTML=saves.map(s=>{const act=s.id===curSaveId?'border-left:3px solid #2563eb;':'';return`<div class="sitem" style="${act}" onclick="loadSave('${s.id}')"><span class="sn">${s.name}</span><span class="sm">${s.trenchL}&times;${s.trenchW}m &middot; ${s.placed?s.placed.length:0} equip</span><button class="sd" onclick="deleteSave('${s.id}',event)">Delete</button></div>`}).join('');
   }
 
-  document.querySelectorAll('#trenchL,#trenchW,#cageL,#cageW,#cageH,#shoreL,#shoreW,#shoreH').forEach(inp=>inp.addEventListener('input',()=>{ensureGrid();renderDepthGrid();draw()}));
+  document.querySelectorAll('#trenchW,#cageL,#cageW,#cageH,#shoreL,#shoreW,#shoreH').forEach(inp=>inp.addEventListener('input',()=>{ensureGrid();renderDepthGrid();draw()}));
+  document.getElementById('asphaltD').addEventListener('input',()=>draw());
   document.getElementById('trenchName').addEventListener('input',()=>drawTop());
 
   // PWA install
   let deferredPrompt;
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 
-  renderLSteps();renderWSteps();ensureGrid();renderDepthGrid();updSlice();renderSaved();setTimeout(draw,50);window.addEventListener('resize',draw);
+  renderLSteps();renderWSteps();ensureGrid();renderDepthGrid();updSlice();renderSaved();
+  try{const as=localStorage.getItem(ASK);if(as){const st=JSON.parse(as);applyState(st)}}catch(e){}
+  setTimeout(draw,50);window.addEventListener('resize',draw);
 })();
 
+/* ========================================
+   DUCTBANK CALCULATOR
+   ======================================== */
+const I18N={
+  zh:{
+    title:'管沟混凝土计算器',histTitle:'历史记录',
+    cardProject:'项目名称',lblProject:'项目',projPlaceholder:'例：主街馈线 — 第3段',
+    cardFormwork:'模板尺寸',cardCover:'保护层与间距',
+    cardConduits:'PVC 管道 — 含层位设置',
+    thSize:'规格',thOD:'外径',thQty:'数量',thLayer:'层位',
+    btnAdd:'+ 添加管道规格',
+    warnFit:'⚠ 管道可能超出保护层范围，请核查布局。',
+    warnCover:'✗ 保护层检查未通过。',
+    cardChecks:'保护层检查',cardCost:'造价与损耗',
+    lblCost:m=>`混凝土单价 (${m?'$/m³':'$/yd³'})`,lblWaste:'损耗率 (%)',
+    cardResults:'计算结果',
+    mFW:'模板体积',mCD:'管道置换体积',mNet:'净混凝土量',mOrd:'订购量（含损耗）',
+    mCost:'估算造价',mRatio:'空隙率',mRatioSub:'占模板体积百分比',
+    lblBreakdown:'各管型明细',btnSave:'保存记录',
+    lblSort:'排序：',sortNewest:'最新优先',sortOldest:'最早优先',sortName:'名称 A→Z',sortVol:'体积最大',
+    btnExpCSV:'导出 CSV',btnExpPDF:'导出 PDF',btnClearAll:'清空',
+    searchPlaceholder:'搜索项目...',
+    lbW:m=>`宽度 (${m?'m':'ft'})`,lbH:m=>`高度 (${m?'m':'ft'})`,lbL:m=>`长度 (${m?'m':'ft'})`,
+    lbCTB:m=>`上下保护层 (${m?'mm':'in'})`,lbCS:m=>`侧面保护层 (${m?'mm':'in'})`,
+    lbSP:m=>`管道间距 (${m?'mm':'in'})`,lbSEP:m=>`隔离垫厚度 (${m?'mm':'in'})`,
+    btnMetric:'公制',btnImperial:'英制',
+    layerPreviewTitle:'按层预览',
+    layerTitle:n=>`第 ${n} 层`,layerCount:n=>`共 ${n} 根管`,layerOptFn:i=>`第${i}层`,
+    noConduits:'暂无管道。',noHistory:'暂无历史记录。',noHistorySub:'完成计算后点击"保存记录"。',
+    passLabel:'✓ 通过',failLabel:'✗ 不通过',
+    perUnit:m=>`每${m?'米':'英尺'}`,
+    checkTB:'上下保护层',checkSide:'侧面保护层',checkSpacing:'管道净间距',
+    checkFitW:(t,od)=>`${t} (${od}mm) 宽度适配`,checkFitH:(t,od)=>`${t} (${od}mm) 高度适配`,
+    checkNote:v=>`可用 ${v}mm`,checkSpacingNote:(sp,sep)=>`${sp}mm间距+${sep}mm隔垫`,
+    userDefined:'用户定义',svgLabel:'截面图（琥珀色=保护层，虚线=层分界）',
+    toastSaved:'已保存到历史记录 ✓',toastLoaded:'已载入，可继续编辑 ✓',
+    toastDeleted:'记录已删除。',toastCleared:'历史已清空。',
+    toastNoCalc:'请先完成计算。',toastNoHist:'暂无历史记录。',toastNoPDF:'jsPDF 尚未加载，请检查网络。',
+    confirmClear:n=>`确认删除全部 ${n} 条记录？`,
+    hCardUnit:u=>u==='metric'?'公制':'英制',hCardLayers:n=>`${n}层`,hCardCoverFail:'⚠ 保护层不通过',
+    hCardLength:'长度',hCardConcrete:'订购混凝土',hCardCost:'估算造价',
+    hCardFormwork:'模板',hCardDisp:'管道置换',hCardVoid:'空隙率',
+    hCardOpen:'↗ 打开编辑',hCardDel:'✕ 删除',
+    btLayer:'层位',btOD:'外径',btQty:'数量',btDisp:'置换体积',btPct:'占比',btSize:'规格',
+  },
+  en:{
+    title:'Duct Bank Concrete Calc',histTitle:'Calculation History',
+    cardProject:'Project',lblProject:'Project name',projPlaceholder:'e.g. Main St Feeder — Reach 3',
+    cardFormwork:'Formwork Envelope',cardCover:'Cover & Spacing',
+    cardConduits:'PVC Conduits — with Layer Assignment',
+    thSize:'Trade size',thOD:'OD',thQty:'Qty',thLayer:'Layer',
+    btnAdd:'+ Add conduit size',
+    warnFit:'⚠ Conduit may not fit within cover zone — verify layout.',
+    warnCover:'✗ One or more cover checks failed.',
+    cardChecks:'Cover & Spacing Checks',cardCost:'Cost & Waste',
+    lblCost:m=>`Unit cost (${m?'$/m³':'$/yd³'})`,lblWaste:'Waste (%)',
+    cardResults:'Results',
+    mFW:'Formwork vol.',mCD:'Conduit displacement',mNet:'Net concrete vol.',mOrd:'Order qty (+ waste)',
+    mCost:'Est. cost',mRatio:'Void ratio',mRatioSub:'% of envelope',
+    lblBreakdown:'Conduit breakdown',btnSave:'Save to history',
+    lblSort:'Sort:',sortNewest:'Newest first',sortOldest:'Oldest first',sortName:'Name A→Z',sortVol:'Largest volume',
+    btnExpCSV:'Export CSV',btnExpPDF:'Export PDF',btnClearAll:'Clear all',
+    searchPlaceholder:'Search projects...',
+    lbW:m=>`Width (${m?'m':'ft'})`,lbH:m=>`Height (${m?'m':'ft'})`,lbL:m=>`Length (${m?'m':'ft'})`,
+    lbCTB:m=>`Top/bottom cover (${m?'mm':'in'})`,lbCS:m=>`Side cover (${m?'mm':'in'})`,
+    lbSP:m=>`Conduit spacing (${m?'mm':'in'})`,lbSEP:m=>`Separator thickness (${m?'mm':'in'})`,
+    btnMetric:'Metric',btnImperial:'Imperial',
+    layerPreviewTitle:'Layer preview',
+    layerTitle:n=>`Layer ${n}`,layerCount:n=>`${n} conduit${n!==1?'s':''}`,layerOptFn:i=>`Layer ${i}`,
+    noConduits:'No conduits added.',noHistory:'No calculations saved yet.',noHistorySub:'Fill in the form and click "Save to history".',
+    passLabel:'✓ PASS',failLabel:'✗ FAIL',
+    perUnit:m=>`per ${m?'m':'ft'}`,
+    checkTB:'Top/bottom cover',checkSide:'Side cover',checkSpacing:'Conduit clear spacing',
+    checkFitW:(t,od)=>`${t} (${od}mm OD) fits width`,checkFitH:(t,od)=>`${t} (${od}mm OD) fits height`,
+    checkNote:v=>`${v}mm available`,checkSpacingNote:(sp,sep)=>`${sp}mm gap + ${sep}mm separator`,
+    userDefined:'User-defined',svgLabel:'Cross-section (amber = cover zone, dashed = layer boundary)',
+    toastSaved:'Saved to history ✓',toastLoaded:'Loaded for editing ✓',
+    toastDeleted:'Record deleted.',toastCleared:'History cleared.',
+    toastNoCalc:'Run the calculator first.',toastNoHist:'No history to export.',toastNoPDF:'jsPDF not ready — check internet connection.',
+    confirmClear:n=>`Delete all ${n} record(s)?`,
+    hCardUnit:u=>u==='metric'?'Metric':'Imperial',hCardLayers:n=>`${n} layer${n!==1?'s':''}`,hCardCoverFail:'⚠ Cover fail',
+    hCardLength:'Length',hCardConcrete:'Concrete',hCardCost:'Cost',
+    hCardFormwork:'Formwork',hCardDisp:'Displacement',hCardVoid:'Void ratio',
+    hCardOpen:'↗ Open for editing',hCardDel:'✕ Delete',
+    btLayer:'Layer',btOD:'OD',btQty:'Qty',btDisp:'Displacement',btPct:'%',btSize:'Trade size',
+  }
+};
+
+const PVC=[
+  {t:'½"',od:21.3},{t:'¾"',od:26.7},{t:'1"',od:33.4},{t:'1¼"',od:42.2},
+  {t:'1½"',od:48.3},{t:'2"',od:60.3},{t:'2½"',od:73.0},{t:'3"',od:88.9},
+  {t:'3½"',od:101.6},{t:'4"',od:114.3},{t:'5"',od:141.3},{t:'6"',od:168.3},
+  {t:'8"',od:219.1},{t:'10"',od:273.1},{t:'12"',od:323.9},
+];
+const PAL=['#3d8ef0','#22c55e','#f59e0b','#ef4444','#a78bfa','#06b6d4','#f97316','#10b981','#e879f9','#84cc16'];
+const col=i=>PAL[i%PAL.length];
+const MAX_LAYERS=8;
+
+let lang='en',unit='metric';
+let conduits=[{id:1,si:9,qty:4,layer:1},{id:2,si:5,qty:3,layer:2},{id:3,si:5,qty:3,layer:1}];
+let nextId=4,history=[],activeHistId=null,lastR={};
+const DB_ASK='dbCalc_autosave';
+let _dbAsTmr;
+function dbAutoSave(){clearTimeout(_dbAsTmr);_dbAsTmr=setTimeout(()=>{try{localStorage.setItem(DB_ASK,JSON.stringify({lang,unit,projName:document.getElementById('projName').value,fwW:fv('fwW'),fwH:fv('fwH'),fwL:fv('fwL'),covTB:fv('covTB'),covS:fv('covS'),spacing:fv('spacing'),sepThk:fv('sepThk'),unitCost:fv('unitCost'),waste:fv('waste'),conduits:conduits.map(c=>({si:c.si,qty:c.qty,layer:c.layer||1}))}))}catch(e){}},400)}
+
+function t(key,...args){const v=I18N[lang][key];return typeof v==='function'?v(...args):v;}
+
+function applyLang(){
+  const m=unit==='metric';
+  const ids={ttTitle:'title',ttHistory:'histTitle',lblCardProject:'cardProject',lblProject:'lblProject',
+    lblCardFormwork:'cardFormwork',lblCardCover:'cardCover',lblCardConduits:'cardConduits',
+    thSize:'thSize',thOD:'thOD',thQty:'thQty',thLayer:'thLayer',btnAddConduit:'btnAdd',
+    warnFit:'warnFit',warnCover:'warnCover',lblCardChecks:'cardChecks',lblCardCost:'cardCost',
+    lbWaste:'lblWaste',lblCardResults:'cardResults',
+    mFW:'mFW',mCD:'mCD',mNet:'mNet',mOrd:'mOrd',mCost:'mCost',mRatio:'mRatio',mRatioSub:'mRatioSub',
+    lblBreakdown:'lblBreakdown',btnSave:'btnSave',lblSort:'lblSort',
+    sortNewest:'sortNewest',sortOldest:'sortOldest',sortName:'sortName',sortVol:'sortVol',
+    btnExpCSV:'btnExpCSV',btnExpPDF:'btnExpPDF',btnClearAll:'btnClearAll',
+    btnMetric:'btnMetric',btnImperial:'btnImperial',
+  };
+  Object.entries(ids).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=t(key);});
+  document.getElementById('projName').placeholder=t('projPlaceholder');
+  document.getElementById('searchInput').placeholder=t('searchPlaceholder');
+  document.getElementById('lbCost').textContent=t('lblCost',m);
+  ['lbW','lbH','lbL','lbCTB','lbCS','lbSP','lbSEP'].forEach(id=>document.getElementById(id).textContent=t(id,m));
+  document.documentElement.lang=lang;
+  renderList();renderHistory();calc();
+}
+
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('#langToggle button').forEach((b,i)=>b.classList.toggle('active',(i===0&&l==='zh')||(i===1&&l==='en')));
+  applyLang();
+}
+
+function loadHistory(){try{const d=localStorage.getItem('dbCalcHistoryV3');history=d?JSON.parse(d):[];}catch{history=[];}renderHistory();}
+function saveHistory(){try{localStorage.setItem('dbCalcHistoryV3',JSON.stringify(history));}catch(e){console.error(e);}}
+
+function setUnit(u){
+  unit=u;
+  document.querySelectorAll('#utoggle button').forEach((b,i)=>b.classList.toggle('active',(i===0&&u==='metric')||(i===1&&u==='imperial')));
+  const m=u==='metric';
+  ['lbW','lbH','lbL','lbCTB','lbCS','lbSP','lbSEP'].forEach(id=>document.getElementById(id).textContent=t(id,m));
+  document.getElementById('lbCost').textContent=t('lblCost',m);
+  if(m){document.getElementById('fwW').value=1.0;document.getElementById('fwH').value=0.8;document.getElementById('fwL').value=100;document.getElementById('unitCost').value=180;document.getElementById('covTB').value=75;document.getElementById('covS').value=75;document.getElementById('spacing').value=38;document.getElementById('sepThk').value=0;}
+  else{document.getElementById('fwW').value=3.28;document.getElementById('fwH').value=2.62;document.getElementById('fwL').value=328;document.getElementById('unitCost').value=140;document.getElementById('covTB').value=3.0;document.getElementById('covS').value=3.0;document.getElementById('spacing').value=1.5;document.getElementById('sepThk').value=0;}
+  renderList();calc();
+}
+
+function maxLayer(){return Math.max(1,...conduits.map(c=>c.layer||1));}
+function layerOpts(sel){let o='';for(let i=1;i<=MAX_LAYERS;i++)o+=`<option value="${i}"${i===sel?' selected':''}>${t('layerOptFn',i)}</option>`;return o;}
+function sizeOpts(sel){return PVC.map((s,i)=>{const od=unit==='metric'?s.od.toFixed(1)+' mm':(s.od/25.4).toFixed(3)+' in';return`<option value="${i}"${i===sel?' selected':''}>${s.t} — ${od}</option>`;}).join('');}
+function odHint(si){const s=PVC[si];return unit==='metric'?s.od.toFixed(1)+' mm':(s.od/25.4).toFixed(3)+' in';}
+
+function renderList(){
+  const el=document.getElementById('conduitList');
+  if(!conduits.length){el.innerHTML=`<p style="font-size:11px;color:var(--text3);padding:8px 4px;font-family:var(--mono);">${t('noConduits')}</p>`;renderLayerPreview();return;}
+  el.innerHTML=[...conduits].sort((a,b)=>(a.layer||1)-(b.layer||1)).map(c=>{
+    const i=conduits.indexOf(c);
+    return`<div class="ct-row"><div style="display:flex;align-items:center;gap:5px;min-width:0;"><span class="swatch" style="background:${col(i)}"></span><select onchange="updateSi(${c.id},this.value)" style="flex:1;min-width:0;">${sizeOpts(c.si)}</select></div><div class="od-hint">${odHint(c.si)}</div><input type="number" value="${c.qty}" min="0" step="1" oninput="updateQty(${c.id},this.value)"><select onchange="updateLayer(${c.id},this.value)">${layerOpts(c.layer||1)}</select><button class="del-btn" onclick="removeCond(${c.id})">&times;</button></div>`;
+  }).join('');
+  renderLayerPreview();
+}
+
+function renderLayerPreview(){
+  const el=document.getElementById('layerPreview');
+  if(!conduits.length){el.innerHTML='';return;}
+  const layers={};
+  conduits.forEach((c,i)=>{const l=c.layer||1;if(!layers[l])layers[l]=[];layers[l].push({...c,ci:i});});
+  const nums=Object.keys(layers).map(Number).sort((a,b)=>a-b);
+  el.innerHTML=`<p class="slabel" style="margin-top:14px;margin-bottom:8px;">${t('layerPreviewTitle')}</p>`+
+    nums.map(ln=>{
+      const items=layers[ln],tq=items.reduce((s,c)=>s+(c.qty||0),0);
+      return`<div class="layer-block"><div class="layer-header"><span class="layer-title">${t('layerTitle',ln)}</span><span class="layer-count">${t('layerCount',tq)}</span></div><div class="layer-pipes">${items.map(c=>`<span class="layer-tag"><span class="swatch" style="background:${col(c.ci)};width:7px;height:7px;"></span>${PVC[c.si].t} ×${c.qty}</span>`).join('')}</div></div>`;
+    }).join('');
+}
+
+function addConduit(){conduits.push({id:nextId++,si:9,qty:1,layer:maxLayer()});renderList();calc();}
+function removeCond(id){conduits=conduits.filter(c=>c.id!==id);renderList();calc();}
+function updateQty(id,v){const c=conduits.find(c=>c.id===id);if(c){c.qty=parseInt(v)||0;calc();}}
+function updateSi(id,v){const c=conduits.find(c=>c.id===id);if(c){c.si=parseInt(v);renderList();calc();}}
+function updateLayer(id,v){const c=conduits.find(c=>c.id===id);if(c){c.layer=parseInt(v)||1;renderList();calc();}}
+
+function fv(id){return parseFloat(document.getElementById(id).value)||0;}
+function fmt(n){return n>=100?n.toFixed(0):n>=10?n.toFixed(1):n.toFixed(2);}
+
+function calc(){
+  const m=unit==='metric',W=fv('fwW'),H=fv('fwH'),L=fv('fwL');
+  const Wm=m?W:W*0.3048,Hm=m?H:H*0.3048,Lm=m?L:L*0.3048;
+  const covTB_mm=m?fv('covTB'):fv('covTB')*25.4,covS_mm=m?fv('covS'):fv('covS')*25.4;
+  const sp_mm=m?fv('spacing'):fv('spacing')*25.4,sep_mm=m?fv('sepThk'):fv('sepThk')*25.4,effSp=sp_mm+sep_mm;
+  const vu=m?'m³':'yd³',au=m?'yd³':'m³',af=m?1.30795:1/1.30795;
+  const fwM3=Wm*Hm*Lm,fwVol=m?fwM3:fwM3/0.764555;
+  let totCondM3=0;
+  const rows=conduits.map((c,i)=>{
+    const s=PVC[c.si],odM=s.od/1000,r=odM/2,volM3=Math.PI*r*r*(c.qty||0)*Lm;
+    totCondM3+=volM3;
+    return{c,i,s,odM,odMM:s.od,dv:m?volM3:volM3/0.764555,pct:fwM3>0?volM3/fwM3*100:0,odStr:m?s.od.toFixed(1)+' mm':(s.od/25.4).toFixed(3)+' in',qty:c.qty||0,layer:c.layer||1};
+  });
+  const netM3=Math.max(0,fwM3-totCondM3),wastePct=fv('waste')/100,ordM3=netM3*(1+wastePct);
+  const cost=(m?ordM3:ordM3/0.764555)*fv('unitCost');
+  const totCondVol=m?totCondM3:totCondM3/0.764555,netVol=m?netM3:netM3/0.764555,ordVol=m?ordM3:ordM3/0.764555;
+  const ratio=fwM3>0?totCondM3/fwM3*100:0;
+  const availW=Wm*1000-2*covS_mm,availH=Hm*1000-2*covTB_mm,cScale=m?1:1/25.4,cUnit=m?'mm':'in';
+  const checks=[
+    {lbl:t('checkTB'),req:covTB_mm,avail:covTB_mm,note:t('userDefined'),pass:covTB_mm>=0},
+    {lbl:t('checkSide'),req:covS_mm,avail:covS_mm,note:t('userDefined'),pass:covS_mm>=0},
+    {lbl:t('checkSpacing'),req:effSp,avail:effSp,note:t('checkSpacingNote',sp_mm.toFixed(0),sep_mm.toFixed(0)),pass:effSp>=0},
+  ];
+  rows.forEach(({s,odMM})=>{if(!odMM)return;checks.push({lbl:t('checkFitW',s.t,odMM),req:odMM,avail:+availW.toFixed(1),note:t('checkNote',availW.toFixed(1)),pass:odMM<=availW},{lbl:t('checkFitH',s.t,odMM),req:odMM,avail:+availH.toFixed(1),note:t('checkNote',availH.toFixed(1)),pass:odMM<=availH});});
+  const anyFail=checks.some(c=>!c.pass),fitWarn=rows.some(({odMM})=>odMM>availW*0.9||odMM>availH*0.9);
+  document.getElementById('warnFit').style.display=fitWarn?'':'none';
+  document.getElementById('warnCover').style.display=anyFail?'':'none';
+  document.getElementById('coverChecks').innerHTML=checks.map(ck=>`<div class="check-row"><span class="check-label">${ck.lbl}</span><span class="check-val">${(ck.avail*cScale).toFixed(m?1:3)} ${cUnit}</span><span class="pass-badge ${ck.pass?'pass':'fail'}">${ck.pass?t('passLabel'):t('failLabel')}</span></div>`).join('');
+  const sm=(id,v,ai)=>{document.getElementById(id).textContent=fmt(v)+' '+vu;if(ai)document.getElementById(ai).textContent=fmt(v*af)+' '+au;};
+  sm('rFW',fwVol,'rFWa');sm('rCD',totCondVol,'rCDa');sm('rNet',netVol,'rNeta');sm('rOrd',ordVol,'rOrda');
+  const cs=cost>=1e6?'$'+(cost/1e6).toFixed(2)+'M':cost>=1000?'$'+(cost/1000).toFixed(1)+'k':'$'+cost.toFixed(0);
+  document.getElementById('rCost').textContent=cs;
+  document.getElementById('rCostSub').textContent='$'+(L>0?cost/L:0).toFixed(2)+' '+t('perUnit',m);
+  document.getElementById('rRatio').textContent=ratio.toFixed(1)+'%';
+  document.getElementById('breakdown').innerHTML=rows.length?`<table class="bt"><thead><tr><th>${t('btSize')}</th><th>${t('btLayer')}</th><th>${t('btOD')}</th><th class="num">${t('btQty')}</th><th class="num">${t('btDisp')}</th><th class="num">${t('btPct')}</th></tr></thead><tbody>${rows.map(({s,i,odStr,qty,dv,pct,layer})=>`<tr><td><div class="swatch-cell"><span class="swatch" style="background:${col(i)}"></span>${s.t} PVC</div></td><td style="font-family:var(--mono);font-size:11px;color:var(--accent)">${t('layerOptFn',layer)}</td><td style="font-family:var(--mono);font-size:11px">${odStr}</td><td class="num">${qty}</td><td class="num">${fmt(dv)} ${vu}</td><td class="num">${pct.toFixed(1)}%</td></tr>`).join('')}</tbody></table>`:`<p style="font-size:11px;color:var(--text3);font-family:var(--mono);padding:8px 4px">${t('noConduits')}</p>`;
+  renderSvg(Wm,Hm,rows,covS_mm,covTB_mm,m);
+  lastR={unit,m,W,H,L,Wm,Hm,Lm,covTB_mm,covS_mm,sp_mm,sep_mm,effSp,fwVol,totCondVol,netVol,ordVol,wastePct,unitCost:fv('unitCost'),cost,ratio,vu,au,af,rows,checks,cUnit,cScale};
+  dbAutoSave();
+}
+
+function renderSvg(Wm,Hm,rows,covS,covTB,metric){
+  const svg=document.getElementById('crossSvg');
+  const pad=38,svgW=500,svgH=180,dW=svgW-pad*2,dH=svgH-pad*2-4;
+  if(!Wm||!Hm){svg.innerHTML='';return;}
+  const sc=Math.min(dW/Wm,dH/Hm),bW=Wm*sc,bH=Hm*sc,ox=pad+(dW-bW)/2,oy=pad+(dH-bH)/2;
+  const csPx=covS/1000*sc,ctPx=covTB/1000*sc;
+  let h=`<rect x="${ox}" y="${oy}" width="${bW.toFixed(1)}" height="${bH.toFixed(1)}" fill="#1e2535" rx="4" stroke="#2a3348" stroke-width="1.5"/>`;
+  if(csPx>1&&ctPx>1){const cov='rgba(245,158,11,0.1)';h+=`<rect x="${ox}" y="${oy}" width="${csPx.toFixed(1)}" height="${bH.toFixed(1)}" fill="${cov}"/><rect x="${(ox+bW-csPx).toFixed(1)}" y="${oy}" width="${csPx.toFixed(1)}" height="${bH.toFixed(1)}" fill="${cov}"/><rect x="${ox}" y="${oy}" width="${bW.toFixed(1)}" height="${ctPx.toFixed(1)}" fill="${cov}"/><rect x="${ox}" y="${(oy+bH-ctPx).toFixed(1)}" width="${bW.toFixed(1)}" height="${ctPx.toFixed(1)}" fill="${cov}"/>`;}
+  const layers={};
+  rows.forEach(r=>{const l=r.layer||1;if(!layers[l])layers[l]=[];for(let q=0;q<(r.qty||0);q++)layers[l].push({col:col(r.i),rPx:Math.max(r.odM*sc/2,2)});});
+  const lnums=Object.keys(layers).map(Number).sort((a,b)=>a-b),nl=lnums.length;
+  const ih=bH-2*ctPx,rh=nl>0?ih/nl:ih;
+  lnums.forEach((ln,li)=>{
+    const pipes=layers[ln],by=oy+ctPx+(nl-1-li)*rh,bh=rh;
+    if(li>0)h+=`<line x1="${(ox+csPx).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(ox+bW-csPx).toFixed(1)}" y2="${by.toFixed(1)}" stroke="#3d8ef033" stroke-width="1" stroke-dasharray="4,3"/>`;
+    h+=`<text x="${(ox+4).toFixed(1)}" y="${(by+bh/2+3).toFixed(1)}" font-size="7" fill="#3d8ef066" font-family="IBM Plex Mono,monospace">L${ln}</text>`;
+    let cx=ox+csPx+4;const cy=by+(bh/2);
+    pipes.forEach(({col:c,rPx})=>{if(cx+rPx*2+3>ox+bW-csPx)return;h+=`<circle cx="${(cx+rPx).toFixed(1)}" cy="${cy.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${c}" opacity=".92" stroke="rgba(0,0,0,.3)" stroke-width=".8"/>`;cx+=rPx*2+3;});
+  });
+  const wu=metric?'m':'ft',wv=metric?Wm.toFixed(2):(Wm/0.3048).toFixed(2),hv=metric?Hm.toFixed(2):(Hm/0.3048).toFixed(2);
+  h+=`<line x1="${ox}" y1="${oy+bH+10}" x2="${ox+bW}" y2="${oy+bH+10}" stroke="#64748b" stroke-width=".8"/><line x1="${ox}" y1="${oy+bH+6}" x2="${ox}" y2="${oy+bH+14}" stroke="#64748b" stroke-width=".8"/><line x1="${ox+bW}" y1="${oy+bH+6}" x2="${ox+bW}" y2="${oy+bH+14}" stroke="#64748b" stroke-width=".8"/><text x="${ox+bW/2}" y="${oy+bH+24}" text-anchor="middle" font-size="10" fill="#64748b" font-family="IBM Plex Mono,monospace">${wv} ${wu}</text><line x1="${ox-10}" y1="${oy}" x2="${ox-10}" y2="${oy+bH}" stroke="#64748b" stroke-width=".8"/><line x1="${ox-14}" y1="${oy}" x2="${ox-6}" y2="${oy}" stroke="#64748b" stroke-width=".8"/><line x1="${ox-14}" y1="${oy+bH}" x2="${ox-6}" y2="${oy+bH}" stroke="#64748b" stroke-width=".8"/><text x="${ox-20}" y="${oy+bH/2}" text-anchor="middle" font-size="10" fill="#64748b" font-family="IBM Plex Mono,monospace" transform="rotate(-90,${ox-20},${oy+bH/2})">${hv} ${wu}</text><text x="${ox+bW/2}" y="${oy-9}" text-anchor="middle" font-size="9" fill="#475569" font-family="IBM Plex Mono,monospace">${t('svgLabel')}</text>`;
+  svg.innerHTML=h;
+}
+
+function saveCalc(){
+  const name=document.getElementById('projName').value.trim()||'—';
+  if(!lastR.vu){showToast(t('toastNoCalc'));return;}
+  const rec={id:Date.now(),name,date:new Date().toISOString(),unit,lang,W:lastR.W,H:lastR.H,L:lastR.L,covTB_mm:lastR.covTB_mm,covS_mm:lastR.covS_mm,sp_mm:lastR.sp_mm,sep_mm:lastR.sep_mm,conduits:conduits.map(c=>({si:c.si,qty:c.qty,layer:c.layer||1,trade:PVC[c.si].t,od:PVC[c.si].od})),fwVol:lastR.fwVol,totCondVol:lastR.totCondVol,netVol:lastR.netVol,ordVol:lastR.ordVol,wastePct:lastR.wastePct,unitCost:lastR.unitCost,cost:lastR.cost,ratio:lastR.ratio,vu:lastR.vu,anyFail:lastR.checks.some(c=>!c.pass),layerCount:Math.max(...conduits.map(c=>c.layer||1))};
+  history.unshift(rec);saveHistory();renderHistory();showToast(t('toastSaved'),'green');
+}
+
+function loadRec(id){
+  const rec=history.find(r=>r.id===id);if(!rec)return;
+  activeHistId=id;if(rec.unit!==unit)setUnit(rec.unit);
+  document.getElementById('projName').value=rec.name;document.getElementById('fwW').value=rec.W;document.getElementById('fwH').value=rec.H;document.getElementById('fwL').value=rec.L;
+  document.getElementById('covTB').value=rec.unit==='metric'?rec.covTB_mm:(rec.covTB_mm/25.4).toFixed(2);document.getElementById('covS').value=rec.unit==='metric'?rec.covS_mm:(rec.covS_mm/25.4).toFixed(2);document.getElementById('spacing').value=rec.unit==='metric'?rec.sp_mm:(rec.sp_mm/25.4).toFixed(2);document.getElementById('sepThk').value=rec.unit==='metric'?rec.sep_mm:(rec.sep_mm/25.4).toFixed(2);document.getElementById('unitCost').value=rec.unitCost;document.getElementById('waste').value=(rec.wastePct*100).toFixed(1);
+  conduits=rec.conduits.map((c,i)=>({id:i+1,si:c.si,qty:c.qty,layer:c.layer||1}));nextId=conduits.length+1;
+  renderList();calc();renderHistory();document.querySelector('.calc-panel').scrollTo({top:0,behavior:'smooth'});showToast(t('toastLoaded'),'green');
+}
+
+function deleteRec(id){history=history.filter(r=>r.id!==id);if(activeHistId===id)activeHistId=null;saveHistory();renderHistory();showToast(t('toastDeleted'));}
+function dbClearAll(){if(!history.length)return;if(!confirm(t('confirmClear',history.length)))return;history=[];activeHistId=null;saveHistory();renderHistory();showToast(t('toastCleared'));}
+
+function renderHistory(){
+  const q=document.getElementById('searchInput').value.toLowerCase(),sort=document.getElementById('sortSel').value;
+  let list=[...history].filter(r=>r.name.toLowerCase().includes(q));
+  if(sort==='oldest')list.sort((a,b)=>a.id-b.id);else if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));else if(sort==='vol')list.sort((a,b)=>b.ordVol-a.ordVol);
+  const el=document.getElementById('histBody');
+  if(!list.length){el.innerHTML=`<div class="hist-empty"><div class="big">▱</div><p>${t('noHistory')}</p><p style="font-size:10px;color:var(--text3)">${t('noHistorySub')}</p></div>`;return;}
+  el.innerHTML=list.map(rec=>{
+    const d=new Date(rec.date),ds=d.toLocaleDateString()+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}),active=rec.id===activeHistId,u=rec.unit==='metric';
+    const lm={};rec.conduits.forEach(c=>{const l=c.layer||1;if(!lm[l])lm[l]=[];lm[l].push(`${c.trade}×${c.qty}`);});
+    const ltags=Object.keys(lm).sort((a,b)=>a-b).map(l=>`<span class="ltag">${t('layerOptFn',l)}: ${lm[l].join(', ')}</span>`).join('');
+    return`<div class="hcard${active?' active':''}"><div class="hcard-name">${rec.name}</div><div class="hcard-date">${ds} · ${t('hCardUnit',rec.unit)} · ${t('hCardLayers',rec.layerCount||1)}${rec.anyFail?' · <span style="color:var(--red);font-size:10px;">${t("hCardCoverFail")}</span>':''}</div><div class="hcard-meta"><div class="hcard-stat"><div class="k">${t('hCardLength').toUpperCase()}</div><div class="v">${rec.L} ${u?'m':'ft'}</div></div><div class="hcard-stat"><div class="k">${t('hCardConcrete').toUpperCase()}</div><div class="v">${fmt(rec.ordVol)} ${rec.vu}</div></div><div class="hcard-stat"><div class="k">${t('hCardCost').toUpperCase()}</div><div class="v">${rec.cost>=1000?'$'+(rec.cost/1000).toFixed(1)+'k':'$'+rec.cost.toFixed(0)}</div></div></div><div class="hcard-meta"><div class="hcard-stat"><div class="k">${t('hCardFormwork').toUpperCase()}</div><div class="v">${rec.W}×${rec.H} ${u?'m':'ft'}</div></div><div class="hcard-stat"><div class="k">${t('hCardDisp').toUpperCase()}</div><div class="v">${fmt(rec.totCondVol)} ${rec.vu}</div></div><div class="hcard-stat"><div class="k">${t('hCardVoid').toUpperCase()}</div><div class="v">${rec.ratio.toFixed(1)}%</div></div></div><div class="layer-summary">${ltags}</div><div class="hcard-actions"><button class="hbtn open" onclick="loadRec(${rec.id})">${t('hCardOpen')}</button><button class="hbtn del" onclick="deleteRec(${rec.id})">${t('hCardDel')}</button></div></div>`;
+  }).join('');
+}
+
+let toastTimer;
+function showToast(msg,type=''){const el=document.getElementById('dbToast');el.textContent=msg;el.className='show'+(type?' '+type:'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',2500);}
+
+function exportPDF(){
+  if(!window.jspdf){showToast(t('toastNoPDF'));return;}if(!lastR.vu){showToast(t('toastNoCalc'));return;}
+  const r=lastR,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'});
+  const W=doc.internal.pageSize.getWidth();let y=42;const L=48,R=W-48;
+  doc.setFillColor(30,37,55);doc.rect(0,0,W,32,'F');doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(255,255,255);doc.text('DUCT BANK CONCRETE CALCULATOR',L,21);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(new Date().toLocaleString(),R,21,'right');doc.setTextColor(30,30,30);
+  const sec=tt=>{y+=12;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(61,142,240);doc.text(tt,L,y);doc.setDrawColor(61,142,240);doc.line(L,y+2,R,y+2);y+=12;doc.setTextColor(30,30,30);};
+  const kv=(k,v)=>{doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(120,130,150);doc.text(k,L,y);doc.setTextColor(30,30,30);doc.text(String(v),L+180,y);y+=13;};
+  sec('PROJECT');kv('Name',document.getElementById('projName').value||'—');kv('Units',r.unit);kv('Language',lang);
+  sec('FORMWORK');kv('Width',`${r.W} ${r.m?'m':'ft'}`);kv('Height',`${r.H} ${r.m?'m':'ft'}`);kv('Length',`${r.L} ${r.m?'m':'ft'}`);
+  sec('COVER & SPACING');kv('Top/bottom cover',`${(r.covTB_mm*r.cScale).toFixed(r.m?1:3)} ${r.cUnit}`);kv('Side cover',`${(r.covS_mm*r.cScale).toFixed(r.m?1:3)} ${r.cUnit}`);kv('Conduit spacing',`${(r.sp_mm*r.cScale).toFixed(r.m?1:3)} ${r.cUnit}`);kv('Separator',`${(r.sep_mm*r.cScale).toFixed(r.m?1:3)} ${r.cUnit}`);
+  sec('CONDUIT SCHEDULE (BY LAYER)');
+  doc.autoTable({startY:y,margin:{left:L,right:48},head:[['Layer','Trade size','OD','Qty','Displacement','%']],body:r.rows.slice().sort((a,b)=>a.layer-b.layer).map(({s,odStr,qty,dv,pct,layer})=>['Layer '+layer,s.t+' PVC',odStr,qty,fmt(dv)+' '+r.vu,pct.toFixed(1)+'%']),styles:{fontSize:8,cellPadding:4},headStyles:{fillColor:[30,37,55],textColor:255,fontStyle:'bold'}});
+  y=doc.lastAutoTable.finalY+14;
+  sec('VOLUMES');kv('Formwork',`${fmt(r.fwVol)} ${r.vu}`);kv('Conduit displacement',`${fmt(r.totCondVol)} ${r.vu}`);kv('Net concrete',`${fmt(r.netVol)} ${r.vu}`);kv('Waste',`${(r.wastePct*100).toFixed(1)}%`);kv('Order quantity',`${fmt(r.ordVol)} ${r.vu}`);kv('Void ratio',`${r.ratio.toFixed(1)}%`);
+  sec('COST');kv('Unit cost',`$${r.unitCost}/${r.vu}`);kv('Est. total',`$${r.cost.toFixed(2)}`);
+  doc.save('duct_bank_report.pdf');
+}
+
+function exportCSV(){
+  if(!lastR.vu){showToast(t('toastNoCalc'));return;}
+  const r=lastR,name=document.getElementById('projName').value||'—';
+  const lines=[`Project,"${name}"`,`Date,${new Date().toLocaleString()}`,`Units,${r.unit}`,`Language,${lang}`,'','FORMWORK',`Width,${r.W},${r.m?'m':'ft'}`,`Height,${r.H},${r.m?'m':'ft'}`,`Length,${r.L},${r.m?'m':'ft'}`,'','CONDUITS (BY LAYER)','Layer,Trade size,OD,Quantity,Displacement,% of envelope',...r.rows.slice().sort((a,b)=>a.layer-b.layer).map(({s,odStr,qty,dv,pct,layer})=>`Layer ${layer},${s.t} PVC,${odStr},${qty},${fmt(dv)} ${r.vu},${pct.toFixed(1)}%`),'','VOLUMES',`Formwork,${fmt(r.fwVol)},${r.vu}`,`Displacement,${fmt(r.totCondVol)},${r.vu}`,`Net concrete,${fmt(r.netVol)},${r.vu}`,`Waste,${(r.wastePct*100).toFixed(1)},%`,`Order quantity,${fmt(r.ordVol)},${r.vu}`,`Void ratio,${r.ratio.toFixed(1)},%`,'','COST',`Unit cost,$${r.unitCost},${r.vu}`,`Total,$${r.cost.toFixed(2)}`];
+  const blob=new Blob([lines.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='duct_bank_calc.csv';a.click();
+}
+
+function exportHistoryPDF(){
+  if(!history.length){showToast(t('toastNoHist'));return;}if(!window.jspdf){showToast(t('toastNoPDF'));return;}
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter',orientation:'landscape'});
+  const W=doc.internal.pageSize.getWidth();doc.setFillColor(30,37,55);doc.rect(0,0,W,32,'F');doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(255,255,255);doc.text('DUCT BANK — CALCULATION HISTORY',48,21);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(new Date().toLocaleString(),W-48,21,'right');
+  doc.autoTable({startY:44,margin:{left:48,right:48},head:[['Project','Date','Formwork','Layers','Length','Displacement','Concrete','Cost','Status']],body:history.map(r=>{const d=new Date(r.date),u=r.unit==='metric';const ls=Object.entries(r.conduits.reduce((acc,c)=>{const l=c.layer||1;if(!acc[l])acc[l]=[];acc[l].push(`${c.trade}×${c.qty}`);return acc;},{})).sort(([a],[b])=>a-b).map(([l,arr])=>`L${l}:${arr.join(',')}`).join(' | ');return[r.name,d.toLocaleDateString(),`${r.W}×${r.H}×${r.L}${u?'m':'ft'}`,ls,`${r.L}${u?'m':'ft'}`,`${fmt(r.totCondVol)}${r.vu}`,`${fmt(r.ordVol)}${r.vu}`,r.cost>=1000?'$'+(r.cost/1000).toFixed(1)+'k':'$'+r.cost.toFixed(0),r.anyFail?'⚠ FAIL':'✓ OK'];}),styles:{fontSize:7,cellPadding:3},headStyles:{fillColor:[30,37,55],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,247,252]},didParseCell:d=>{if(d.section==='body'&&d.column.index===8){d.cell.styles.textColor=d.cell.raw.includes('FAIL')?[239,68,68]:[34,197,94];d.cell.styles.fontStyle='bold';}}});
+  doc.save('duct_bank_history.pdf');
+}
+
+function exportHistoryCSV(){
+  if(!history.length){showToast(t('toastNoHist'));return;}
+  const lines=['Project,Date,Unit,Width,Height,Length,Layers,Displacement,Net concrete,Order qty,Void ratio %,Cost,Cover status'];
+  history.forEach(r=>{const u=r.unit==='metric',ls=r.conduits.map(c=>`L${c.layer||1}:${c.trade}x${c.qty}`).join('; ');lines.push([`"${r.name}"`,new Date(r.date).toLocaleString(),r.unit,r.W+(u?'m':'ft'),r.H+(u?'m':'ft'),r.L+(u?'m':'ft'),`"${ls}"`,`${fmt(r.totCondVol)} ${r.vu}`,`${fmt(r.netVol)} ${r.vu}`,`${fmt(r.ordVol)} ${r.vu}`,r.ratio.toFixed(1),'$'+r.cost.toFixed(2),r.anyFail?'FAIL':'PASS'].join(','));});
+  const blob=new Blob([lines.join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='duct_bank_history.csv';a.click();
+}
+
+try{const as=localStorage.getItem(DB_ASK);if(as){const s=JSON.parse(as);if(s.lang)lang=s.lang;if(s.unit)unit=s.unit;document.getElementById('projName').value=s.projName||'';document.getElementById('fwW').value=s.fwW||1;document.getElementById('fwH').value=s.fwH||0.8;document.getElementById('fwL').value=s.fwL||100;document.getElementById('covTB').value=s.covTB||75;document.getElementById('covS').value=s.covS||75;document.getElementById('spacing').value=s.spacing||38;document.getElementById('sepThk').value=s.sepThk||0;document.getElementById('unitCost').value=s.unitCost||180;document.getElementById('waste').value=s.waste||5;if(s.conduits&&s.conduits.length){conduits=s.conduits.map((c,i)=>({id:i+1,si:c.si,qty:c.qty,layer:c.layer||1}));nextId=conduits.length+1}document.querySelectorAll('#utoggle button').forEach((b,i)=>b.classList.toggle('active',(i===0&&unit==='metric')||(i===1&&unit==='imperial')));document.querySelectorAll('#langToggle button').forEach((b,i)=>b.classList.toggle('active',(i===0&&lang==='zh')||(i===1&&lang==='en')))}}catch(e){}
+renderList();calc();loadHistory();applyLang();
+
+/* === Service Worker Registration (once) === */
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 </script>
 </body>
